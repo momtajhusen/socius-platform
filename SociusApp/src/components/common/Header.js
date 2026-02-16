@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Image,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const Header = ({
@@ -24,55 +23,49 @@ const Header = ({
   titleStyle,
 }) => {
   return (
-    <SafeAreaView edges={['top']} style={[styles.safeArea, { backgroundColor }]}>
-      <View style={[styles.container, { backgroundColor }, style]}>
-        <View style={styles.leftSection}>
-          {backButton && onBackPress && (
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={onBackPress}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Icon name={backIcon} size={24} color="#A83A30" />
-            </TouchableOpacity>
-          )}
-        </View>
-
-        <View style={styles.centerSection}>
-          {title ? (
-            <Text style={[styles.headerTitle, titleStyle]}>{title}</Text>
-          ) : (
-            <View style={styles.centerBrand}>
-              <Image
-                source={require('../../assets/icons/icon-04.png')}
-                style={styles.logoImage}
-              />
-              <Text style={styles.brandText}>Socius</Text>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.rightSection}>
-          {rightComponent}
-        </View>
+    <View style={[styles.container, { backgroundColor }, style]}>
+      <View style={styles.leftSection}>
+        {backButton && onBackPress && (
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={onBackPress}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Icon name={backIcon} size={24} color="#A83A30" />
+          </TouchableOpacity>
+        )}
       </View>
-    </SafeAreaView>
+
+      <View style={styles.centerSection}>
+        {title ? (
+          <Text style={[styles.headerTitle, titleStyle]}>{title}</Text>
+        ) : (
+          <View style={styles.centerBrand}>
+            <Image
+              source={require('../../assets/icons/icon-03.png')}
+              style={styles.logoImage}
+            />
+            <Text style={styles.brandText}>Socius</Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.rightSection}>
+        {rightComponent}
+      </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
-    backgroundColor: '#FFFFFF',
-  },
   container: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#E0E0E0',
-    paddingTop:0
   },
   leftSection: {
     flex: 1,
@@ -94,12 +87,12 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   logoImage: {
-    width: 55,
-    height: 55,
+    width: 60,
+    height: 60,
     resizeMode: 'contain',
   },
   brandText: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
     color: '#2C3E50',
   },

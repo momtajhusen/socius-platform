@@ -1,83 +1,84 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, Dimensions, Image } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useResponsive } from '../../utils/responsive';
 import Button from '../../components/common/Button';
 
-const { width } = Dimensions.get('window');
-
 const WhatSociusIsScreen = ({ navigation }) => {
+  const { contentWidth, titleFont, subtitleFont, bodyFont, smallFont, scale, vscale, spacing, height } = useResponsive();
+  
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
+      <View style={[styles.content, { paddingHorizontal: spacing(20), paddingVertical: vscale(20) }]}>
         {/* Logo */}
         <View style={styles.logoContainer}>
-          <View style={styles.logoCircles}>
-            <View style={[styles.circle, styles.circleLeft]} />
-            <View style={[styles.circle, styles.circleRight]} />
-          </View>
-          <Text style={styles.logoText}>Socius</Text>
+          <Image 
+            source={require('../../assets/icons/icon-03.png')} 
+            style={{ width: scale(60), height: scale(60), resizeMode: 'contain', marginBottom: vscale(4) }} 
+          />
+          <Text style={[styles.logoText, { fontSize: titleFont(28), letterSpacing: scale(0.5) }]}>Socius</Text>
         </View>
 
         {/* Card */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>What Socius Is</Text>
+        <View style={[styles.card, { width: contentWidth, padding: spacing(20), borderRadius: scale(20) }]}>
+          <Text style={[styles.cardTitle, { fontSize: titleFont(22), marginBottom: vscale(10) }]}>What Socius Is</Text>
           
-          <View style={styles.divider} />
+          <View style={[styles.divider, { marginBottom: vscale(12), height: vscale(1) }]} />
 
-          <Text style={styles.description}>
+          <Text style={[styles.description, { fontSize: bodyFont(14), lineHeight: bodyFont(20), marginBottom: vscale(10) }] }>
             Socius is a community awareness platform.
           </Text>
           
-          <Text style={styles.description}>
-            It helps people share information and stay{'\n'}
-            connected during moments of concern or uncertainty.
+          <Text style={[styles.description, { fontSize: bodyFont(14), lineHeight: bodyFont(20), marginBottom: vscale(10) }] }>
+            It helps people share information and stay connected during moments of concern or uncertainty.
           </Text>
           
-          <Text style={styles.description}>
-            When something feels wrong, Socius helps{'\n'}
-            nearby people become aware —{'\n'}
-            calmly and voluntarily.
+          <Text style={[styles.description, { fontSize: bodyFont(14), lineHeight: bodyFont(20), marginBottom: vscale(10) }] }>
+            When something feels wrong, Socius helps nearby people become aware — calmly and voluntarily.
           </Text>
 
           {/* Icons */}
-          <View style={styles.iconsContainer}>
+          <View style={[styles.iconsContainer, { marginTop: vscale(15) }]}>
             <View style={styles.iconItem}>
-              <View style={styles.iconCircle}>
+              <View style={[styles.iconCircle, { width: scale(56), height: scale(56), borderRadius: scale(28), marginBottom: vscale(6) }]}>
                 <Image
                   source={require('../../assets/icons/icon-05.png')}
-                  style={styles.iconImage}
+                  style={[styles.iconImage, { width: scale(80), height: scale(80) }]}
                 />
               </View>
-              <Text style={styles.iconLabel}>Information</Text>
+              <Text style={[styles.iconLabel, { fontSize: smallFont(10) }]}>Information</Text>
             </View>
 
             <View style={styles.iconItem}>
-              <View style={styles.iconCircle}>
+              <View style={[styles.iconCircle, { width: scale(56), height: scale(56), borderRadius: scale(28), marginBottom: vscale(6) }]}>
                 <Image
                   source={require('../../assets/icons/icon-06.png')}
-                  style={styles.iconImage}
+                  style={[styles.iconImage, { width: scale(80), height: scale(80) }]}
                 />
               </View>
-              <Text style={styles.iconLabel}>Awareness</Text>
+              <Text style={[styles.iconLabel, { fontSize: smallFont(10) }]}>Awareness</Text>
             </View>
 
             <View style={styles.iconItem}>
-              <View style={styles.iconCircle}>
+              <View style={[styles.iconCircle, { width: scale(56), height: scale(56), borderRadius: scale(28), marginBottom: vscale(6) }]}>
                 <Image
                   source={require('../../assets/icons/icon-07.png')}
-                  style={[styles.iconImage, { width: 60 }]}
+                  style={[styles.iconImage, { width: scale(60), height: scale(60) }]}
                 />
               </View>
-              <Text style={styles.iconLabel}>Calm Presence</Text>
+              <Text style={[styles.iconLabel, { fontSize: smallFont(10) }]}>Calm Presence</Text>
             </View>
           </View>
         </View>
 
         {/* Continue Button */}
-        <Button
-          title="Continue"
-          onPress={() => navigation.navigate('WhatSociusIsNot')}
-          fullWidth
-        />
+        <View style={{ width: contentWidth, marginBottom: vscale(10) }}>
+          <Button
+            title="Continue"
+            onPress={() => navigation.navigate('WhatSociusIsNot')}
+            fullWidth
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -92,110 +93,57 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 40,
-    paddingHorizontal: 24,
   },
   logoContainer: {
     alignItems: 'center',
-    marginTop: 20,
-  },
-  logoCircles: {
-    flexDirection: 'row',
-    marginBottom: 8,
-  },
-  circle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-  },
-  circleLeft: {
-    backgroundColor: '#D85A51',
-    marginRight: -12,
-  },
-  circleRight: {
-    backgroundColor: '#EBA39E',
   },
   logoText: {
-    fontSize: 32,
-    fontWeight: '400',
-    color: '#D85A51',
-    letterSpacing: 0.5,
+    fontWeight: '700',
+    color: '#4A4A4A',
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 32,
-    width: width - 48,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
       height: 4,
     },
     shadowOpacity: 0.08,
-    shadowRadius: 16,
     elevation: 8,
   },
   cardTitle: {
-    fontSize: 26,
     fontWeight: '600',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 16,
   },
   divider: {
-    height: 1,
     backgroundColor: '#E0E0E0',
-    marginBottom: 20,
   },
   description: {
-    fontSize: 14,
-    lineHeight: 24,
     color: '#5A6C7D',
-    marginBottom: 16,
   },
   iconsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: 24,
   },
   iconItem: {
     alignItems: 'center',
     flex: 1,
   },
-  iconText: {
-    fontSize: 32,
-    fontWeight: '600',
-    color: '#BCC4CC',
+  iconCircle: {
+    backgroundColor: '#F8F9FA',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#F1F3F5',
   },
   iconImage: {
-    width: 80,
-    height: 80,
     resizeMode: 'contain',
   },
   iconLabel: {
-    fontSize: 13,
     color: '#5A6C7D',
     fontWeight: '500',
     textAlign: 'center',
-  },
-  eyeIcon: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  eyeOuter: {
-    width: 36,
-    height: 24,
-    borderRadius: 18,
-    borderWidth: 2.5,
-    borderColor: '#E89892',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  eyeInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#E89892',
   },
   eyeRay: {
     position: 'absolute',
@@ -206,21 +154,15 @@ const styles = StyleSheet.create({
   },
   eyeRay2: {
     transform: [{ rotate: '45deg' }],
-    left: -6,
-    top: -6,
   },
   eyeRay3: {
     transform: [{ rotate: '-45deg' }],
-    right: -6,
-    top: -6,
   },
   lotusIcon: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   lotusPetal: {
-    width: 20,
-    height: 24,
     backgroundColor: '#EFA7A2',
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
+import Table from '../components/common/Table';
 
 // Mock Data matching the screenshot
 const initialIncidents = [
@@ -37,20 +38,94 @@ const YellowAlertIcon = () => (
 
 const LiveAwarenessPage = () => {
   const [timeRange, setTimeRange] = useState('Last 6h');
-  const [category, setCategory] = useState('Calm Presence');
-  const [status, setStatus] = useState('Open');
+  const [category, setCategory] = useState('All'); // Default to All for better UX
+  const [status, setStatus] = useState('All'); // Default to All for better UX
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Table state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const itemsPerPage = 5;
 
   const handleFilterChange = async (setter, value) => {
     setIsLoading(true);
     await new Promise(resolve => setTimeout(resolve, 800));
     setter(value);
     setIsLoading(false);
+    setCurrentPage(1);
   };
 
+  // Filter Data
+  const filteredData = useMemo(() => {
+    return initialIncidents.filter(incident => {
+      const matchesCategory = category === 'All' || incident.category === category;
+      const matchesStatus = status === 'All' || incident.status === status;
+      const matchesSearch = incident.id.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                            incident.category.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      // Time range logic is mocked, assuming all fit for now or filtering roughly
+      // In real app, check timestamps
+      
+      return matchesCategory && matchesStatus && matchesSearch;
+    });
+  }, [category, status, timeRange, searchTerm]);
+
+  // Paginate Data
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage]);
+
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+
+  const columns = [
+    { header: 'Incident ID', accessor: 'id', className: 'font-medium text-gray-900 dark:text-white' },
+    { header: 'Category', accessor: 'category', className: 'text-gray-500 dark:text-gray-400' },
+    { 
+      header: 'Status', 
+      accessor: 'status', 
+      render: (incident) => (
+        incident.status === 'Open' ? (
+          <span className="text-sm font-bold text-gray-900 dark:text-white">Open</span>
+        ) : (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+            {incident.status}
+          </span>
+        )
+      )
+    },
+    { header: 'Volunteers Viewing', accessor: 'viewers', className: 'text-center font-medium' },
+    { header: 'Time Active', accessor: 'timeActive' },
+    { 
+      header: 'Flags', 
+      accessor: 'flags', 
+      render: (incident) => (
+        <>
+          {incident.flags === 'red' && <RedFlagIcon />}
+          {incident.flags === 'yellow' && <YellowAlertIcon />}
+          {incident.flags === 'green' && <GreenFlagIcon />}
+        </>
+      )
+    },
+    { 
+      header: 'Action', 
+      accessor: 'action', 
+      className: 'text-center',
+      render: (incident) => (
+        <Button 
+          variant="secondary"
+          onClick={() => navigate(`/live-awareness/${incident.id}`)}
+          className="text-xs px-3 py-1.5"
+        >
+          View Details
+        </Button>
+      )
+    },
+  ];
+
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="flex flex-col pb-10">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Live Awareness</h1>
@@ -72,6 +147,7 @@ const LiveAwarenessPage = () => {
             onChange={(e) => setCategory(e.target.value)}
             className="block w-full md:w-40 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-socius-red focus:border-socius-red sm:text-sm rounded-md border dark:bg-gray-700 dark:border-gray-600 dark:text-white"
           >
+            <option>All</option>
             <option>Calm Presence</option>
             <option>Care</option>
             <option>Routing</option>
@@ -91,6 +167,7 @@ const LiveAwarenessPage = () => {
             disabled={isLoading}
             className="block w-full md:w-32 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-socius-red focus:border-socius-red sm:text-sm rounded-md border dark:bg-gray-700 dark:border-gray-600 dark:text-white disabled:opacity-50"
           >
+            <option>All</option>
             <option>Open</option>
             <option>Frozen</option>
             <option>Merged</option>
@@ -126,89 +203,20 @@ const LiveAwarenessPage = () => {
       </Card>
 
       {/* Table */}
-      <Card className="overflow-hidden p-0 relative">
-        {isLoading && (
-          <div className="absolute inset-0 bg-white/50 dark:bg-gray-800/50 z-10 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-white"></div>
-          </div>
-        )}
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead className="bg-gray-50 dark:bg-gray-700/50">
-              <tr>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Incident ID
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Category
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Status
-                </th>
-                <th scope="col" className="px-6 py-3 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Volunteers Viewing
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Time Active
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Flags
-                </th>
-                <th scope="col" className="px-6 py-3 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {initialIncidents.map((incident, index) => (
-                <motion.tr 
-                  key={incident.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                >
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                    {incident.id}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {incident.category}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {incident.status === 'Open' ? (
-                      <span className="text-sm font-bold text-gray-900 dark:text-white">Open</span>
-                    ) : (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
-                        {incident.status}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 text-center font-medium">
-                    {incident.viewers}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {incident.timeActive}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {incident.flags === 'red' && <RedFlagIcon />}
-                    {incident.flags === 'yellow' && <YellowAlertIcon />}
-                    {incident.flags === 'green' && <GreenFlagIcon />}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
-                    <Button 
-                      variant="secondary"
-                      onClick={() => navigate(`/live-awareness/${incident.id}`)}
-                      className="text-xs px-3 py-1.5"
-                    >
-                      View Details
-                    </Button>
-                  </td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <Table 
+        columns={columns}
+        data={paginatedData}
+        isLoading={isLoading}
+        onSearch={(value) => setSearchTerm(value)}
+        searchPlaceholder="Search by ID or Category..."
+        pagination={{
+          currentPage,
+          totalPages,
+          totalItems: filteredData.length,
+          itemsPerPage
+        }}
+        onPageChange={setCurrentPage}
+      />
 
       {/* Footer Disclaimer */}
       <div className="mt-8 border-t border-gray-200 dark:border-gray-700 pt-4">

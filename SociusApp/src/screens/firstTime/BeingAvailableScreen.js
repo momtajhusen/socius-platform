@@ -1,10 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useResponsive } from '../../utils/responsive';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 
 const BeingAvailableScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const points = [
     'Available means you may see awareness requests nearby.',
     'You are never required to act or respond.',
@@ -24,59 +27,72 @@ const BeingAvailableScreen = ({ navigation }) => {
       <Header 
         title="Being Available" 
         onBackPress={() => navigation.goBack()}
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
         titleColor="#DC5C69"
       />
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(16), paddingTop: vscale(24), paddingBottom: vscale(30) }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Points List */}
-        <View style={styles.pointsContainer}>
-          {points.map((point, index) => (
-            <View key={index} style={styles.pointRow}>
-              <View style={styles.iconContainer}>
-                <Icon name="heart" size={18} color="#DC5C69" />
+        <View style={{ width: contentWidth }}>
+          {/* Points List */}
+          <View style={[styles.pointsContainer, { marginBottom: vscale(24) }]}>
+            {points.map((point, index) => (
+              <View key={index} style={[styles.pointRow, { marginBottom: vscale(16) }]}>
+                <View style={[styles.iconContainer, { width: scale(40), height: scale(40), borderRadius: scale(20), marginRight: spacing(14), marginTop: vscale(2) }]}>
+                  <Icon name="heart" size={scale(18)} color="#DC5C69" />
+                </View>
+                <Text style={[styles.pointText, { fontSize: ms(15), lineHeight: ms(22), paddingTop: vscale(6) }]}>{point}</Text>
               </View>
-              <Text style={styles.pointText}>{point}</Text>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
 
-        {/* Divider */}
-        <View style={styles.divider} />
+          {/* Divider */}
+          <View style={[styles.divider, { height: scale(1), marginBottom: vscale(24) }]} />
 
-        {/* Important Card */}
-        <View style={styles.importantCard}>
-          <Text style={styles.importantText}>
-            It's okay to observe, ignore, or step away. Participation is always your choice.
+          {/* Important Card */}
+          <View style={[styles.importantCard, { 
+            borderRadius: scale(24), 
+            paddingHorizontal: spacing(20), 
+            paddingVertical: vscale(24), 
+            marginBottom: vscale(20),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(4) },
+            shadowRadius: scale(12),
+            elevation: scale(4)
+          }]}>
+            <Text style={[styles.importantText, { fontSize: ms(16), lineHeight: ms(24) }]}>
+              It's okay to observe, ignore, or step away. Participation is always your choice.
+            </Text>
+          </View>
+
+          {/* Bottom Text */}
+          <Text style={[styles.bottomText, { fontSize: ms(14), lineHeight: ms(21), marginBottom: vscale(24) }]}>
+            Your safety and comfort come first.
           </Text>
+
+          {/* Spacer */}
+          <View style={styles.spacer} />
+
+          {/* Understand Button - gradient primary */}
+          <Button
+            title="I Understand"
+            onPress={handleUnderstand}
+            variant="gradient"
+            fullWidth
+          />
+
+          {/* Cancel Button - link style */}
+          <View style={{ alignItems: 'center' }}>
+            <Button
+              title="Cancel"
+              onPress={handleCancel}
+              variant="link"
+              fullWidth={false}
+            />
+          </View>
         </View>
-
-        {/* Bottom Text */}
-        <Text style={styles.bottomText}>
-          Your safety and comfort come first.
-        </Text>
-
-        {/* Spacer */}
-        <View style={styles.spacer} />
-
-        {/* Understand Button - gradient primary */}
-        <Button
-          title="I Understand"
-          onPress={handleUnderstand}
-          variant="gradient"
-          fullWidth
-        />
-
-        {/* Cancel Button - link style */}
-        <Button
-          title="Cancel"
-          onPress={handleCancel}
-          variant="link"
-          fullWidth={false}
-        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -90,89 +106,58 @@ const styles = StyleSheet.create({
   
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 24,
-    paddingBottom: 30,
   },
 
   // ===== POINTS CONTAINER =====
   pointsContainer: {
-    marginBottom: 24,
   },
 
   pointRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 16,
   },
 
   iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
     backgroundColor: '#FEE8EA',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 14,
-    marginTop: 2,
   },
 
   pointText: {
-    fontSize: 15,
     fontWeight: '400',
     color: '#2C3E50',
-    lineHeight: 22,
     flex: 1,
-    paddingTop: 6,
   },
 
   // ===== DIVIDER =====
   divider: {
-    height: 1,
     backgroundColor: '#E8EAED',
-    marginBottom: 24,
   },
 
   // ===== IMPORTANT CARD =====
   importantCard: {
-    backgroundColor: '#F8F9FA',
-    borderRadius: 24,
-    paddingHorizontal: 20,
-    paddingVertical: 24,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
+    backgroundColor: '#FFF5F6',
+    borderColor: '#FEE8EA',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowOpacity: 0.1,
   },
 
   importantText: {
-    fontSize: 16,
     fontWeight: '500',
     color: '#2C3E50',
     textAlign: 'center',
-    lineHeight: 24,
   },
 
   // ===== BOTTOM TEXT =====
   bottomText: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#888888',
     textAlign: 'center',
-    lineHeight: 21,
-    marginBottom: 24,
   },
 
   spacer: {
     flex: 1,
-    minHeight: 20,
   },
-
- 
 });
 
 export default BeingAvailableScreen;

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAlert } from '../hooks/useAlert';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
+import Table from '../components/common/Table';
 
 // Mock Data matching the screenshot
 const initialUsers = [
@@ -23,6 +24,11 @@ const UsersVolunteersPage = () => {
   const [verificationFilter, setVerificationFilter] = useState('');
   const [isFiltering, setIsFiltering] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  
+  // Table state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const itemsPerPage = 5;
 
   // Simulated filter handler
   const handleFilterChange = async (setter, value) => {
@@ -30,6 +36,7 @@ const UsersVolunteersPage = () => {
     await new Promise(resolve => setTimeout(resolve, 800)); // Simulate API delay
     setter(value);
     setIsFiltering(false);
+    setCurrentPage(1); // Reset to first page on filter change
   };
 
   const handleExport = async () => {
@@ -45,7 +52,9 @@ const UsersVolunteersPage = () => {
     setRoleFilter('All');
     setAccountStatusFilter('');
     setVerificationFilter('');
+    setSearchTerm('');
     setIsFiltering(false);
+    setCurrentPage(1);
     toast.success('Filters cleared');
   };
 
@@ -74,8 +83,70 @@ const UsersVolunteersPage = () => {
      return 'text-gray-700 dark:text-gray-200';
   };
 
+  // Filter Data
+  const filteredData = useMemo(() => {
+    return initialUsers.filter(user => {
+      const matchesRole = roleFilter === 'All' || user.role === roleFilter;
+      const matchesAccount = !accountStatusFilter || user.accountStatus === accountStatusFilter;
+      const matchesVerification = !verificationFilter || user.verification === verificationFilter;
+      const matchesSearch = user.id.includes(searchTerm) || 
+                            user.role.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      return matchesRole && matchesAccount && matchesVerification && matchesSearch;
+    });
+  }, [roleFilter, accountStatusFilter, verificationFilter, searchTerm]);
+
+  // Paginate Data
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage]);
+
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+
+  const columns = [
+    { header: 'User ID', accessor: 'id', className: 'font-medium text-gray-900 dark:text-white' },
+    { header: 'Role', accessor: 'role', className: 'text-gray-700 dark:text-gray-300' },
+    { 
+      header: 'Account Status', 
+      accessor: 'accountStatus', 
+      render: (user) => (
+        <div className={`flex items-center ${getStatusTextColor(user.accountStatus)}`}>
+           <StatusDot status={user.accountStatus} type="account" />
+           {user.accountStatus}
+        </div>
+      )
+    },
+    { 
+      header: 'Verification', 
+      accessor: 'verification', 
+      render: (user) => (
+        <div className={`flex items-center ${getStatusTextColor(user.verification)}`}>
+           <StatusDot status={user.verification} type="verification" />
+           {user.verification}
+        </div>
+      )
+    },
+    { header: 'Flags', accessor: 'flags', className: 'text-center' },
+    { header: 'Last Activity', accessor: 'lastActivity' },
+    { 
+      header: 'Action', 
+      accessor: 'action', 
+      className: 'text-center',
+      render: (user) => (
+        <Button 
+          variant="secondary"
+          onClick={() => navigate(`/users/${user.id}`)}
+          className="text-blue-700 dark:text-blue-400 text-xs px-3 py-1.5 shadow-sm"
+        >
+          View Profile
+        </Button>
+      )
+    },
+  ];
+
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="flex flex-col pb-10">
       {/* Header */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -178,12 +249,7 @@ const UsersVolunteersPage = () => {
             <div className="w-full lg:w-auto mt-4 lg:mt-0">
                <Button 
                 variant="secondary"
-                onClick={() => {
-                  setRoleFilter('All');
-                  setAccountStatusFilter('');
-                  setVerificationFilter('');
-                  toast.success('Filters cleared');
-                }}
+                onClick={handleClearFilters}
                 className="w-full lg:w-auto px-6 py-2.5 shadow-sm"
               >
                 Clear Filters
@@ -194,87 +260,20 @@ const UsersVolunteersPage = () => {
       </Card>
 
       {/* Table */}
-      <Card className="overflow-hidden p-0 relative">
-        {isFiltering && (
-          <div className="absolute inset-0 bg-white/50 dark:bg-gray-800/50 z-10 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-white"></div>
-          </div>
-        )}
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead className="bg-gray-100 dark:bg-gray-700/50">
-              <tr>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  User ID
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Role
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Account Status
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Verification
-                </th>
-                <th scope="col" className="px-6 py-3 text-center text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Flags
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Last Activity
-                </th>
-                <th scope="col" className="px-6 py-3 text-center text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {initialUsers.map((user, index) => (
-                <motion.tr 
-                  key={user.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                >
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                    {user.id}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
-                    {user.role}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <div className={`flex items-center ${getStatusTextColor(user.accountStatus)}`}>
-                       <StatusDot status={user.accountStatus} type="account" />
-                       {user.accountStatus}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <div className={`flex items-center ${getStatusTextColor(user.verification)}`}>
-                       <StatusDot status={user.verification} type="verification" />
-                       {user.verification}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300 text-center">
-                    {user.flags}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {user.lastActivity}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
-                    <Button 
-                      variant="secondary"
-                      onClick={() => navigate(`/users/${user.id}`)}
-                      className="text-blue-700 dark:text-blue-400 text-xs px-3 py-1.5 shadow-sm"
-                    >
-                      View Profile
-                    </Button>
-                  </td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <Table 
+        columns={columns}
+        data={paginatedData}
+        isLoading={isFiltering}
+        onSearch={(value) => setSearchTerm(value)}
+        searchPlaceholder="Search by ID or Role..."
+        pagination={{
+          currentPage,
+          totalPages,
+          totalItems: filteredData.length,
+          itemsPerPage
+        }}
+        onPageChange={setCurrentPage}
+      />
 
       {/* Footer Disclaimer */}
       <div className="mt-8 border-t border-gray-200 dark:border-gray-700 pt-4">

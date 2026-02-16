@@ -4,7 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 
+import { useResponsive } from '../../utils/responsive';
+
 const ThankYouClosingScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const [selectedOutcome, setSelectedOutcome] = useState(null);
   const [feedback, setFeedback] = useState('');
 
@@ -18,99 +21,103 @@ const ThankYouClosingScreen = ({ navigation }) => {
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
       <Header 
-        title="Socius" 
+        title="" 
         onBackPress={() => navigation.goBack()} 
         backIcon="close"
-        style={{ borderBottomWidth: 1 }}
-        titleStyle={{ fontSize: 18, fontWeight: '600', color: '#5D6D7E' }}
+        style={{ borderBottomWidth: scale(1), paddingHorizontal: spacing(16) }}
+        titleStyle={{ fontSize: ms(18), fontWeight: '600', color: '#5D6D7E' }}
       />
       
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.headerSection}>
-          <Text style={styles.mainTitle}>Thanks for closing this.</Text>
-          <Text style={styles.subTitle}>
-            Your input helps keep the community calm and respectful.
-          </Text>
-        </View>
-
-        {/* Outcome Selection */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>How did this situation end?</Text>
-          <View style={styles.chipContainer}>
-            {outcomes.map((outcome) => (
-              <TouchableOpacity
-                key={outcome}
-                style={[
-                  styles.chip,
-                  selectedOutcome === outcome && styles.chipSelected
-                ]}
-                onPress={() => setSelectedOutcome(outcome)}
-              >
-                <Text style={[
-                  styles.chipText,
-                  selectedOutcome === outcome && styles.chipTextSelected
-                ]}>
-                  {outcome}
-                </Text>
-              </TouchableOpacity>
-            ))}
+      <ScrollView contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing(20), paddingTop: vscale(24), paddingBottom: vscale(40), alignItems: 'center' }]} showsVerticalScrollIndicator={false}>
+        <View style={{ width: contentWidth }}>
+          <View style={[styles.headerSection, { marginBottom: vscale(24) }]}>
+            <Text style={[styles.mainTitle, { fontSize: ms(22), marginBottom: vscale(8) }]}>Thanks for closing this.</Text>
+            <Text style={[styles.subTitle, { fontSize: ms(15), lineHeight: vscale(22) }]}>
+              Your input helps keep the community calm and respectful.
+            </Text>
           </View>
-        </View>
 
-        {/* Feedback Input */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Anything you want to share? <Text style={styles.optionalText}>(optional)</Text></Text>
-          <TextInput
-            style={styles.textInput}
-            placeholder="Short feedback helps improve the platform"
-            placeholderTextColor="#95A5A6"
-            value={feedback}
-            onChangeText={setFeedback}
-            multiline
+          {/* Outcome Selection */}
+          <View style={[styles.card, { borderRadius: scale(12), padding: spacing(16), marginBottom: vscale(24), shadowRadius: scale(4), elevation: scale(2), borderWidth: scale(1) }]}>
+            <Text style={[styles.cardTitle, { fontSize: ms(16), marginBottom: vscale(16) }]}>How did this situation end?</Text>
+            <View style={[styles.chipContainer, { gap: spacing(10) }]}>
+              {outcomes.map((outcome) => (
+                <TouchableOpacity
+                  key={outcome}
+                  style={[
+                    styles.chip,
+                    { paddingVertical: vscale(10), paddingHorizontal: spacing(16), borderRadius: scale(20), borderWidth: scale(1), width: '48%' },
+                    selectedOutcome === outcome && styles.chipSelected
+                  ]}
+                  onPress={() => setSelectedOutcome(outcome)}
+                >
+                  <Text style={[
+                    styles.chipText,
+                    { fontSize: ms(13) },
+                    selectedOutcome === outcome && styles.chipTextSelected
+                  ]}>
+                    {outcome}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* Feedback Input */}
+          <View style={[styles.section, { marginBottom: vscale(24) }]}>
+            <Text style={[styles.sectionLabel, { fontSize: ms(15), marginBottom: vscale(10) }]}>Anything you want to share? <Text style={[styles.optionalText, { fontSize: ms(15) }]}>(optional)</Text></Text>
+            <TextInput
+              style={[styles.textInput, { borderRadius: scale(8), padding: spacing(12), height: vscale(80), fontSize: ms(14), marginBottom: vscale(8), borderWidth: scale(1) }]}
+              placeholder="Short feedback helps improve the platform"
+              placeholderTextColor="#95A5A6"
+              value={feedback}
+              onChangeText={setFeedback}
+              multiline
+            />
+            <Text style={[styles.helperText, { fontSize: ms(12) }]}>Please avoid names or accusations.</Text>
+          </View>
+
+          {/* Info Cards */}
+          <View style={[styles.infoCard, { borderRadius: scale(12), padding: spacing(16), marginBottom: vscale(16), borderWidth: scale(1), shadowRadius: scale(2), elevation: scale(1) }]}>
+            <Text style={[styles.infoCardTitle, { fontSize: ms(16), marginBottom: vscale(12) }]}>If you're still concerned</Text>
+            <View style={[styles.bulletItem, { marginBottom: vscale(8) }]}>
+              <Text style={[styles.bulletPoint, { fontSize: ms(16), marginRight: spacing(8), lineHeight: vscale(20) }]}>•</Text>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: vscale(20) }]}>Consider contacting local authorities.</Text>
+            </View>
+            <View style={[styles.bulletItem, { marginBottom: vscale(8) }]}>
+              <Text style={[styles.bulletPoint, { fontSize: ms(16), marginRight: spacing(8), lineHeight: vscale(20) }]}>•</Text>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: vscale(20) }]}>Reach out to someone you trust.</Text>
+            </View>
+            <View style={[styles.bulletItem, { marginBottom: vscale(8) }]}>
+              <Text style={[styles.bulletPoint, { fontSize: ms(16), marginRight: spacing(8), lineHeight: vscale(20) }]}>•</Text>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: vscale(20) }]}>You can start a new request anytime.</Text>
+            </View>
+          </View>
+
+          <View style={[styles.infoCard, { borderRadius: scale(12), padding: spacing(16), marginBottom: vscale(16), borderWidth: scale(1), shadowRadius: scale(2), elevation: scale(1) }]}>
+            <Text style={[styles.infoCardTitle, { fontSize: ms(16), marginBottom: vscale(12) }]}>For volunteers</Text>
+            <View style={[styles.bulletItem, { marginBottom: vscale(8) }]}>
+              <Text style={[styles.bulletPoint, { fontSize: ms(16), marginRight: spacing(8), lineHeight: vscale(20) }]}>•</Text>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: vscale(20) }]}>You can step back now.</Text>
+            </View>
+            <View style={[styles.bulletItem, { marginBottom: vscale(8) }]}>
+              <Text style={[styles.bulletPoint, { fontSize: ms(16), marginRight: spacing(8), lineHeight: vscale(20) }]}>•</Text>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: vscale(20) }]}>No further action is expected.</Text>
+            </View>
+            <View style={[styles.bulletItem, { marginBottom: vscale(8) }]}>
+              <Text style={[styles.bulletPoint, { fontSize: ms(16), marginRight: spacing(8), lineHeight: vscale(20) }]}>•</Text>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: vscale(20) }]}>Thank you for being aware.</Text>
+            </View>
+          </View>
+
+          <Button 
+            title="Return to Home" 
+            onPress={() => navigation.navigate('HomeScreen')} 
+            variant="primary"
+            fullWidth
+            style={[styles.returnButton, { marginTop: vscale(16), borderRadius: scale(30) }]}
           />
-          <Text style={styles.helperText}>Please avoid names or accusations.</Text>
         </View>
-
-        {/* Info Cards */}
-        <View style={styles.infoCard}>
-          <Text style={styles.infoCardTitle}>If you're still concerned</Text>
-          <View style={styles.bulletItem}>
-            <Text style={styles.bulletPoint}>•</Text>
-            <Text style={styles.bulletText}>Consider contacting local authorities.</Text>
-          </View>
-          <View style={styles.bulletItem}>
-            <Text style={styles.bulletPoint}>•</Text>
-            <Text style={styles.bulletText}>Reach out to someone you trust.</Text>
-          </View>
-          <View style={styles.bulletItem}>
-            <Text style={styles.bulletPoint}>•</Text>
-            <Text style={styles.bulletText}>You can start a new request anytime.</Text>
-          </View>
-        </View>
-
-        <View style={styles.infoCard}>
-          <Text style={styles.infoCardTitle}>For volunteers</Text>
-          <View style={styles.bulletItem}>
-            <Text style={styles.bulletPoint}>•</Text>
-            <Text style={styles.bulletText}>You can step back now.</Text>
-          </View>
-          <View style={styles.bulletItem}>
-            <Text style={styles.bulletPoint}>•</Text>
-            <Text style={styles.bulletText}>No further action is expected.</Text>
-          </View>
-          <View style={styles.bulletItem}>
-            <Text style={styles.bulletPoint}>•</Text>
-            <Text style={styles.bulletText}>Thank you for being aware.</Text>
-          </View>
-        </View>
-
-        <Button 
-          title="Return to Home" 
-          onPress={() => navigation.navigate('HomeScreen')} 
-          variant="primary"
-          fullWidth
-          style={styles.returnButton}
-        />
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,9 +1,65 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Shield, AlertTriangle, CheckSquare, Lock, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Card from '../components/common/Card';
+import Table from '../components/common/Table';
 
 const RiskTiersPage = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const riskTierData = [
+    { id: 1, feature: 'Typical Use-Cases', low: 'Everyday, non-sensitive', medium: 'Ambiguous or vulnerable', high: 'Potential escalation' },
+    { id: 2, feature: 'Maximum Awareness Viewers', low: '7 viewers', medium: '5 viewers', high: '3 viewers' },
+    { id: 3, feature: 'Maximum Radius', low: 'Local radius', medium: '1 km', high: 'Limited radius' },
+    { id: 4, feature: 'Auto-Expiry', low: 'No auto-expiry', medium: '30 min expiry', high: 'Fast-expiry' },
+    { id: 5, feature: 'Volunteer Guidance Strength', low: 'General guidance', medium: 'Caution guidance', high: 'Strong caution' },
+    { id: 6, feature: 'Identity Visibility', low: 'Normal visibility', medium: 'Delayed identity', high: 'Strict identity rules' },
+    { id: 7, feature: 'Admin Controls Available', low: 'Review only', medium: 'Freeze + Merge', high: 'Immediate freeze' },
+  ];
+
+  const columns = [
+    { 
+      header: 'Feature / Rule', 
+      accessor: 'feature', 
+      className: 'font-medium text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/50',
+      headerClassName: 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
+    },
+    { 
+      header: 'Low Risk', 
+      accessor: 'low', 
+      headerClassName: 'bg-emerald-600 text-white border-r border-emerald-700', 
+      className: 'text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700' 
+    },
+    { 
+      header: 'Medium Risk', 
+      accessor: 'medium', 
+      headerClassName: 'bg-amber-400 text-gray-900 border-r border-amber-500', 
+      className: 'text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700' 
+    },
+    { 
+      header: 'High Risk', 
+      accessor: 'high', 
+      headerClassName: 'bg-red-700 text-white', 
+      className: 'text-gray-700 dark:text-gray-300' 
+    },
+  ];
+
+  const filteredData = useMemo(() => {
+    return riskTierData.filter(item => 
+      item.feature.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.low.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.medium.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.high.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [searchTerm]);
+
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage]);
+
   return (
     <div className="max-w-7xl mx-auto pb-10">
       {/* Header */}
@@ -28,134 +84,23 @@ const RiskTiersPage = () => {
 
       {/* Risk Tier Comparison Table */}
       <div className="mb-8">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Risk Tier Comparison Table</h2>
-        <Card className="overflow-x-auto p-0">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead>
-              <tr>
-                <th scope="col" className="bg-gray-50 dark:bg-gray-800 px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-1/4">
-                  
-                </th>
-                <th scope="col" className="bg-emerald-600 px-6 py-3 text-center text-sm font-bold text-white w-1/4 border-r border-emerald-700">
-                  Low Risk
-                </th>
-                <th scope="col" className="bg-amber-400 px-6 py-3 text-center text-sm font-bold text-gray-900 w-1/4 border-r border-amber-500">
-                  Medium Risk
-                </th>
-                <th scope="col" className="bg-red-700 px-6 py-3 text-center text-sm font-bold text-white w-1/4">
-                  High Risk
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {/* Typical Use-Cases */}
-              <tr>
-                <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/50">
-                  Typical Use-Cases
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  Everyday, non-sensitive
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  Ambiguous or vulnerable
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  Potential escalation
-                </td>
-              </tr>
-              {/* Maximum Awareness Viewers */}
-              <tr>
-                <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/50">
-                  Maximum Awareness Viewers
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  7 viewers
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  5 viewers
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  3 viewers
-                </td>
-              </tr>
-              {/* Maximum Radius */}
-              <tr>
-                <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/50">
-                  Maximum Radius
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  Local radius
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  1 km
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  Limited radius
-                </td>
-              </tr>
-              {/* Auto-Expiry */}
-              <tr>
-                <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/50">
-                  Auto-Expiry
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  No auto-expiry
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  30 min expiry
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  Fast-expiry
-                </td>
-              </tr>
-              {/* Volunteer Guidance Strength */}
-              <tr>
-                <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/50">
-                  Volunteer Guidance Strength
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  General guidance
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  Caution guidance
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  Strong caution
-                </td>
-              </tr>
-              {/* Identity Visibility */}
-              <tr>
-                <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/50">
-                  Identity Visibility
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  Normal visibility
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  Delayed identity
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  Strict identity rules
-                </td>
-              </tr>
-              {/* Admin Controls Available */}
-              <tr>
-                <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800/50">
-                  Admin Controls Available
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  Review only
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-700">
-                  Freeze + Merge
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                  Immediate freeze
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </Card>
+        <Table
+          title="Risk Tier Comparison Table"
+          data={paginatedData}
+          columns={columns}
+          onSearch={(value) => {
+            setSearchTerm(value);
+            setCurrentPage(1);
+          }}
+          searchPlaceholder="Search rules..."
+          pagination={{
+            currentPage,
+            totalPages: Math.ceil(filteredData.length / itemsPerPage),
+            totalItems: filteredData.length,
+            itemsPerPage
+          }}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

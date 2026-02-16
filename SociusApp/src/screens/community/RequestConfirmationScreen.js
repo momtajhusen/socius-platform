@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
-import Button from '../../components/common/Button';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useResponsive } from '../../utils/responsive';
 
 const RequestConfirmationScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
+
   const handleKeepActive = () => {
     navigation.navigate('RequestActive');
   };
@@ -23,62 +25,84 @@ const RequestConfirmationScreen = ({ navigation }) => {
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: spacing(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.statusCard}>
-          <Text style={styles.statusTitle}>People Nearby Are Aware</Text>
-          <Text style={styles.statusSubtitle}>This does not mean anyone is coming yet.</Text>
-        </View>
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, { 
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(20),
+          paddingBottom: vscale(60),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth }}>
+          <View style={[styles.statusCard, {
+            borderRadius: scale(16),
+            padding: spacing(24),
+            marginBottom: vscale(30),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(3)
+          }]}>
+            <Text style={[styles.statusTitle, { fontSize: ms(20), marginBottom: vscale(8) }]}>People Nearby Are Aware</Text>
+            <Text style={[styles.statusSubtitle, { fontSize: ms(14) }]}>This does not mean anyone is coming yet.</Text>
+          </View>
 
-        <View style={styles.hero}>
-          <LinearGradient
-            colors={['#EEF2F6', '#E5EAEE']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.heroCircle}
-          >
-            <Icon name="account-group" size={56} color="#8C9199" />
-          </LinearGradient>
-          <Text style={styles.heroCaption}>Awareness shared locally</Text>
-        </View>
+          <View style={[styles.infoCard, {
+            borderRadius: scale(16),
+            padding: spacing(20),
+            marginBottom: vscale(30),
+            borderWidth: scale(1)
+          }]}>
+            <Text style={[styles.infoTitle, { fontSize: ms(16), marginBottom: vscale(12) }]}>What's happening?</Text>
+            <View style={[styles.infoRow, { marginBottom: vscale(12) }]}>
+              <View style={[styles.dot, { width: scale(6), height: scale(6), borderRadius: scale(3), marginRight: spacing(10), marginTop: vscale(6) }]} />
+              <Text style={[styles.infoText, { fontSize: ms(14) }]}>Local community members have been notified.</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <View style={[styles.dot, { width: scale(6), height: scale(6), borderRadius: scale(3), marginRight: spacing(10), marginTop: vscale(6) }]} />
+              <Text style={[styles.infoText, { fontSize: ms(14) }]}>Emergency services have NOT been called.</Text>
+            </View>
+          </View>
 
-        <View style={styles.infoBlock}>
-          <Text style={styles.infoText}>People nearby may choose to check in.</Text>
-          <Text style={styles.infoText}>They may also choose not to respond.</Text>
-          <Text style={styles.infoText}>You are not obligated to wait.</Text>
-        </View>
+          <View style={[styles.buttonContainer, { gap: vscale(12) }]}>
+            <TouchableOpacity 
+              style={[styles.primaryButton, { 
+                height: vscale(56),
+                borderRadius: scale(12)
+              }]} 
+              onPress={handleKeepActive}
+            >
+              <Text style={[styles.primaryButtonText, { fontSize: ms(16) }]}>Keep This Request Active</Text>
+            </TouchableOpacity>
 
-        <View style={styles.buttonsContainer}>
-          <Button
-            title="Keep Request Active"
-            onPress={handleKeepActive}
-            variant="gradient"
-            size="large"
-            fullWidth
-          />
-          <Button
-            title="Cancel Request"
-            onPress={handleCancel}
-            variant="outline"
-            size="large"
-            fullWidth
-          />
-        </View>
+            <TouchableOpacity 
+              style={[styles.secondaryButton, { 
+                height: vscale(56),
+                borderRadius: scale(12),
+                borderWidth: scale(1)
+              }]} 
+              onPress={handleCancel}
+            >
+              <Text style={[styles.secondaryButtonText, { fontSize: ms(16) }]}>Cancel Request</Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity style={styles.linkBlock} onPress={handleEmergency} activeOpacity={0.85}>
-          <Text style={styles.linkBlockTitle}>Contact Emergency Services</Text>
-          <Text style={styles.linkBlockSubtext}>Use if you feel unsafe or need immediate help.</Text>
-        </TouchableOpacity>
-
-        <View style={styles.footerNote}>
-          <Text style={styles.footerNoteSubtext}>
-            Socius does not coordinate responses. This screen shows awareness only.
-          </Text>
+            <TouchableOpacity 
+              style={[styles.emergencyButton, { 
+                marginTop: vscale(12),
+                paddingVertical: vscale(12)
+              }]} 
+              onPress={handleEmergency}
+            >
+              <Text style={[styles.emergencyButtonText, { fontSize: ms(14) }]}>I need emergency services</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -92,95 +116,74 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    alignItems: 'stretch',
   },
   statusCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    paddingHorizontal: 20,
-    paddingVertical: 18,
-    marginBottom: 16,
+    backgroundColor: '#F8F9FA',
+    borderColor: '#E9ECEF',
     alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
   },
   statusTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#2C3E50',
+    fontFamily: 'Inter-Bold',
+    color: '#1A1C1E',
     textAlign: 'center',
-    marginBottom: 6,
   },
   statusSubtitle: {
-    fontSize: 14,
-    color: '#666666',
+    fontFamily: 'Inter-Regular',
+    color: '#6C757D',
     textAlign: 'center',
   },
-  hero: {
-    alignItems: 'center',
-    marginBottom: 16,
+  infoCard: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#F1F3F5',
   },
-  heroCircle: {
-    width: 164,
-    height: 164,
-    borderRadius: 82,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
-    marginBottom: 12,
+  infoTitle: {
+    fontFamily: 'Inter-SemiBold',
+    color: '#495057',
   },
-  heroCaption: {
-    fontSize: 13,
-    color: '#666666',
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
   },
-  infoBlock: {
-    alignItems: 'center',
-    marginBottom: 18,
+  dot: {
+    backgroundColor: '#ADB5BD',
   },
   infoText: {
-    fontSize: 14,
-    color: '#2C3E50',
-    textAlign: 'center',
-    marginBottom: 4,
+    fontFamily: 'Inter-Regular',
+    color: '#495057',
+    flex: 1,
+    lineHeight: 20,
   },
-  buttonsContainer: {
-    gap: 12,
-    marginBottom: 16,
+  buttonContainer: {
+    width: '100%',
   },
-  linkBlock: {
+  primaryButton: {
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 10,
   },
-  linkBlockTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2C3E50',
-    marginBottom: 4,
+  primaryButtonText: {
+    fontFamily: 'Inter-Bold',
+    color: '#FFFFFF',
   },
-  linkBlockSubtext: {
-    fontSize: 13,
-    color: '#666666',
-  },
-  footerNote: {
+  secondaryButton: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E9ECEF',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
   },
-  footerNoteSubtext: {
-    fontSize: 13,
-    color: '#999999',
-    textAlign: 'center',
+  secondaryButtonText: {
+    fontFamily: 'Inter-SemiBold',
+    color: '#495057',
+  },
+  emergencyButton: {
+    alignItems: 'center',
+  },
+  emergencyButtonText: {
+    fontFamily: 'Inter-Medium',
+    color: '#FF3B30',
+    textDecorationLine: 'underline',
   },
 });
 

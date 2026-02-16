@@ -1,11 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useResponsive } from '../../utils/responsive';
 
 const ProfileUnderReviewScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const handleRequestReview = () => {
     navigation.navigate('RequestReview');
   };
@@ -18,73 +21,75 @@ const ProfileUnderReviewScreen = ({ navigation }) => {
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: spacing(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.heroIconWrap}>
-          <LinearGradient
-            colors={['#F2F4F7', '#E3E7EB']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.heroIcon}
-          >
-            <Icon name="timer-sand" size={30} color="#D84D42" />
-          </LinearGradient>
-        </View>
-
-        <Text style={styles.title}>Account Under Review</Text>
-        <Text style={styles.subtitle}>Your account access is temporarily limited.</Text>
-        <View style={styles.divider} />
-        <Text style={styles.helperText}>
-          This happens when activity requires review to keep the community safe and fair.
-        </Text>
-
-        <View style={styles.infoCard}>
-          <Text style={styles.cardTitle}>What’s happening</Text>
-          <View style={styles.cardDivider} />
-          <View style={styles.pointRow}>
-            <Text style={styles.bullet}>•</Text>
-            <Text style={styles.pointText}>Some features are paused.</Text>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingHorizontal: spacing(20), paddingTop: vscale(20), paddingBottom: vscale(60) }]} showsVerticalScrollIndicator={false}>
+        <View style={{ width: contentWidth, alignSelf: 'center' }}>
+          <View style={[styles.heroIconWrap, { marginBottom: vscale(10) }]}>
+            <LinearGradient
+              colors={['#F2F4F7', '#E3E7EB']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.heroIcon, { width: scale(72), height: scale(72), borderRadius: scale(36), shadowOffset: { width: 0, height: vscale(2) }, shadowRadius: scale(8), elevation: scale(4) }]}
+            >
+              <Icon name="timer-sand" size={scale(30)} color="#D84D42" />
+            </LinearGradient>
           </View>
-          <View style={styles.pointRow}>
-            <Text style={styles.bullet}>•</Text>
-            <Text style={styles.pointText}>Your account is <Text style={styles.emphasis}>not deleted</Text>.</Text>
-          </View>
-          <View style={styles.pointRow}>
-            <Text style={styles.bullet}>•</Text>
-            <Text style={styles.pointText}>No action is required right now.</Text>
-          </View>
-        </View>
 
-        <View style={styles.infoCard}>
-          <Text style={styles.cardTitle}>What happens next</Text>
-          <View style={styles.cardDivider} />
-          <View style={styles.pointRow}>
-            <Text style={styles.bullet}>•</Text>
-            <Text style={styles.pointText}>A human review will take place.</Text>
-          </View>
-          <View style={styles.pointRow}>
-            <Text style={styles.bullet}>•</Text>
-            <Text style={styles.pointText}>You may be contacted if clarification is needed.</Text>
-          </View>
-          <View style={styles.pointRow}>
-            <Text style={styles.bullet}>•</Text>
-            <Text style={styles.pointText}>Reviews take time — <Text style={styles.emphasis}>thank you for your patience</Text>.</Text>
-          </View>
-        </View>
+          <Text style={[styles.title, { fontSize: ms(22), marginBottom: vscale(6) }]}>Account Under Review</Text>
+          <Text style={[styles.subtitle, { fontSize: ms(15) }]}>Your account access is temporarily limited.</Text>
+          <View style={[styles.divider, { height: scale(1), marginVertical: vscale(12) }]} />
+          <Text style={[styles.helperText, { fontSize: ms(14), marginBottom: vscale(14) }]}>
+            This happens when activity requires review to keep the community safe and fair.
+          </Text>
 
-        <Button title="Request Review" onPress={handleRequestReview} variant="gradient" size="large" fullWidth />
+          <View style={[styles.infoCard, { borderRadius: scale(20), paddingHorizontal: spacing(16), paddingVertical: vscale(16), marginBottom: vscale(16), borderWidth: scale(1), shadowOffset: { width: 0, height: vscale(2) }, shadowRadius: scale(8), elevation: scale(3) }]}>
+            <Text style={[styles.cardTitle, { fontSize: ms(15) }]}>What’s happening</Text>
+            <View style={[styles.cardDivider, { height: scale(1), marginVertical: vscale(10) }]} />
+            <View style={[styles.pointRow, { gap: spacing(8), marginBottom: vscale(8) }]}>
+              <Text style={[styles.bullet, { fontSize: ms(18), lineHeight: ms(18) }]}>•</Text>
+              <Text style={[styles.pointText, { fontSize: ms(14), lineHeight: ms(20) }]}>Some features are paused.</Text>
+            </View>
+            <View style={[styles.pointRow, { gap: spacing(8), marginBottom: vscale(8) }]}>
+              <Text style={[styles.bullet, { fontSize: ms(18), lineHeight: ms(18) }]}>•</Text>
+              <Text style={[styles.pointText, { fontSize: ms(14), lineHeight: ms(20) }]}>Your account is <Text style={styles.emphasis}>not deleted</Text>.</Text>
+            </View>
+            <View style={[styles.pointRow, { gap: spacing(8), marginBottom: vscale(8) }]}>
+              <Text style={[styles.bullet, { fontSize: ms(18), lineHeight: ms(18) }]}>•</Text>
+              <Text style={[styles.pointText, { fontSize: ms(14), lineHeight: ms(20) }]}>No action is required right now.</Text>
+            </View>
+          </View>
 
-        <TouchableOpacity onPress={handleContactSupport} style={styles.linkCenter} activeOpacity={0.85}>
-          <Text style={styles.linkText}>Contact Support</Text>
-        </TouchableOpacity>
+          <View style={[styles.infoCard, { borderRadius: scale(20), paddingHorizontal: spacing(16), paddingVertical: vscale(16), marginBottom: vscale(16), borderWidth: scale(1), shadowOffset: { width: 0, height: vscale(2) }, shadowRadius: scale(8), elevation: scale(3) }]}>
+            <Text style={[styles.cardTitle, { fontSize: ms(15) }]}>What happens next</Text>
+            <View style={[styles.cardDivider, { height: scale(1), marginVertical: vscale(10) }]} />
+            <View style={[styles.pointRow, { gap: spacing(8), marginBottom: vscale(8) }]}>
+              <Text style={[styles.bullet, { fontSize: ms(18), lineHeight: ms(18) }]}>•</Text>
+              <Text style={[styles.pointText, { fontSize: ms(14), lineHeight: ms(20) }]}>A human review will take place.</Text>
+            </View>
+            <View style={[styles.pointRow, { gap: spacing(8), marginBottom: vscale(8) }]}>
+              <Text style={[styles.bullet, { fontSize: ms(18), lineHeight: ms(18) }]}>•</Text>
+              <Text style={[styles.pointText, { fontSize: ms(14), lineHeight: ms(20) }]}>You may be contacted if clarification is needed.</Text>
+            </View>
+            <View style={[styles.pointRow, { gap: spacing(8), marginBottom: vscale(8) }]}>
+              <Text style={[styles.bullet, { fontSize: ms(18), lineHeight: ms(18) }]}>•</Text>
+              <Text style={[styles.pointText, { fontSize: ms(14), lineHeight: ms(20) }]}>Reviews take time — <Text style={styles.emphasis}>thank you for your patience</Text>.</Text>
+            </View>
+          </View>
 
-        <View style={styles.footNote}>
-          <Text style={styles.footText}>Limits are applied to patterns, not single moments.</Text>
+          <Button title="Request Review" onPress={handleRequestReview} variant="gradient" size="large" fullWidth />
+
+          <TouchableOpacity onPress={handleContactSupport} style={[styles.linkCenter, { marginTop: vscale(10), marginBottom: vscale(8) }]} activeOpacity={0.85}>
+            <Text style={[styles.linkText, { fontSize: ms(15) }]}>Contact Support</Text>
+          </TouchableOpacity>
+
+          <View style={[styles.footNote, { marginTop: vscale(4) }]}>
+            <Text style={[styles.footText, { fontSize: ms(13) }]}>Limits are applied to patterns, not single moments.</Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

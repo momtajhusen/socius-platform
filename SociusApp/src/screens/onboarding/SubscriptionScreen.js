@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
+import { useResponsive } from '../../utils/responsive';
 
 const SubscriptionScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale, isTablet } = useResponsive();
   const [subscriptionStatus, setSubscriptionStatus] = useState('active');
 
   const contributionItems = [
@@ -23,29 +26,13 @@ const SubscriptionScreen = ({ navigation }) => {
         {
           text: 'Pause',
           onPress: () => setSubscriptionStatus('paused'),
-        }
+        },
       ]
     );
   };
 
-  const handleCancelSubscription = () => {
-    // Alert.alert(
-    //   'Cancel Subscription?',
-    //   'You can reactivate anytime.',
-    //   [
-    //     { text: 'Keep Subscription', style: 'cancel' },
-    //     {
-    //       text: 'Cancel',
-    //       onPress: () => setSubscriptionStatus('cancelled'),
-    //       style: 'destructive'
-    //     }
-    //   ]
-    // );
+  const handleContinue = () => {
     navigation.navigate('ProfileReview');
-  };
-
-  const handleUpdatePayment = () => {
-    navigation.navigate('UpdatePaymentMethod');
   };
 
   const isSubscriptionActive = subscriptionStatus === 'active';
@@ -54,117 +41,114 @@ const SubscriptionScreen = ({ navigation }) => {
     <SafeAreaView style={styles.container}>
       <Header
         onBackPress={() => navigation.goBack()} 
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        rightComponent={
+          <View style={{ paddingRight: spacing(12) }}>
+            <Button
+              title="Skip"
+              onPress={handleContinue}
+              variant="white"
+              size="small"
+              fullWidth={false}
+              style={{
+                paddingHorizontal: spacing(12),
+                paddingVertical: vscale(4),
+                minHeight: vscale(30),
+                borderWidth: scale(1),
+                borderColor: '#DC5C69',
+                borderRadius: scale(18),
+                backgroundColor: '#FFFFFF',
+                justifyContent: 'center',
+                alignItems: 'center',
+                shadowColor: 'transparent',
+                shadowOpacity: 0,
+                shadowRadius: 0,
+                elevation: 0,
+              }}
+              textStyle={{
+                fontSize: ms(13),
+                color: '#DC5C69',
+                textAlign: 'center',
+              }}
+            />
+          </View>
+        }
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(16), paddingTop: vscale(16), paddingBottom: vscale(30) }]}
         showsVerticalScrollIndicator={false}
       >
         {/* Why Socius Has a Subscription Section */}
-        <View style={styles.infoCard}>
-          <View style={styles.infoIconContainer}>
-            <Icon name="heart" size={40} color="#DC5C69" />
+        <View style={[styles.infoCard, { width: contentWidth, paddingVertical: vscale(15), paddingHorizontal: spacing(24), borderRadius: scale(24), marginBottom: vscale(24) }]}>
+          <View style={[styles.infoIconContainer, { marginBottom: vscale(16) }]}>
+            <Icon name="heart" size={scale(40)} color="#DC5C69" />
           </View>
           
-          <Text style={styles.infoTitle}>Why Socius Has a Subscription</Text>
+          <Text style={[styles.infoTitle, { fontSize: ms(20), marginBottom: vscale(16) }]}>Why Socius Has a Subscription</Text>
           
-          <View style={styles.infoLine} />
+          <View style={[styles.infoLine, { width: scale(50), marginBottom: vscale(16) }]} />
           
-          <Text style={styles.infoDescription}>
+          <Text style={[styles.infoDescription, { fontSize: ms(14), lineHeight: ms(21), marginBottom: vscale(14) }]}>
             Socius is maintained through a small monthly contribution to keep the platform independent, ad-free, and focused on community safety.
           </Text>
           
-          <Text style={styles.infoSubtext}>
+          <Text style={[styles.infoSubtext, { fontSize: ms(14) }]}>
             No ads. No selling data. No external control.
           </Text>
         </View>
 
         {/* Your Plan Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Your Plan</Text>
+        <View style={[styles.section, { width: contentWidth, marginBottom: vscale(24) }]}>
+          <Text style={[styles.sectionTitle, { fontSize: ms(16), fontWeight: '700', marginBottom: vscale(12) }]}>Your Plan</Text>
           
-          <View style={styles.planCard}>
-            <View style={styles.planHeader}>
+          <View style={[styles.planCard, { padding: spacing(20), borderRadius: scale(16) }]}>
+            <View style={[styles.planHeader, { marginBottom: vscale(16) }]}>
               <View style={styles.planLeft}>
-                <Text style={styles.planName}>Community Supporter</Text>
-                <Text style={styles.planBilling}>Billing: Monthly</Text>
+                <Text style={[styles.planName, { fontSize: ms(16), fontWeight: '700' }]}>Community Supporter</Text>
+                <Text style={[styles.planBilling, { fontSize: ms(14), color: '#666666' }]}>Billing: Monthly</Text>
               </View>
               
-              <View style={styles.planRight}>
-                <Text style={styles.planPrice}>₹15 <Text style={styles.planFrequency}>/month</Text></Text>
+              <View style={[styles.planRight, { alignItems: 'flex-end' }]}>
+                <Text style={[styles.planPrice, { fontSize: ms(22), fontWeight: '700' }]}>₹15 <Text style={[styles.planFrequency, { fontSize: ms(12) }]}>/month</Text></Text>
                 <View style={[
                   styles.statusBadge,
-                  isSubscriptionActive && styles.statusBadgeActive
+                  isSubscriptionActive && styles.statusBadgeActive,
+                  { paddingHorizontal: spacing(8), paddingVertical: vscale(2), borderRadius: scale(4), marginTop: vscale(4) }
                 ]}>
                   <Text style={[
                     styles.statusText,
-                    isSubscriptionActive && styles.statusTextActive
+                    isSubscriptionActive && styles.statusTextActive,
+                    { fontSize: ms(10) }
                   ]}>
-                    Active
+                    {subscriptionStatus.toUpperCase()}
                   </Text>
                 </View>
               </View>
             </View>
+
+            <View style={[styles.planDivider, { height: 1, backgroundColor: '#EEEEEE', marginBottom: vscale(16) }]} />
+
+            <View style={[styles.contributionsList, { gap: vscale(12) }]}>
+              {contributionItems.map((item, index) => (
+                <View key={index} style={[styles.contributionItem, { flexDirection: 'row', alignItems: 'center', gap: spacing(10) }]}>
+                  <Icon name="check-circle" size={scale(18)} color="#4A5568" />
+                  <Text style={[styles.contributionText, { fontSize: ms(14), color: '#555555' }]}>{item}</Text>
+                </View>
+              ))}
+            </View>
           </View>
         </View>
 
-        {/* Your Contribution Supports Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Your Contribution Supports</Text>
-          
-          <View style={styles.contributionCard}>
-            {contributionItems.map((item, index) => (
-              <View key={index} style={[styles.contributionRow, index !== contributionItems.length - 1 && styles.contributionRowBorder]}>
-                <Icon name="check" size={16} color="#2C3E50" style={styles.checkIcon} />
-                <Text style={styles.contributionText}>{item}</Text>
-              </View>
-            ))}
-          </View>
+        {/* Actions Section */}
+        <View style={[styles.actionsContainer, { width: contentWidth, marginTop: vscale(12) }]}>
+          <Button
+            title="Continue"
+            onPress={handleContinue}
+            fullWidth
+            variant="primary"
+          />
         </View>
-
-        {/* Payment Method Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Payment Method</Text>
-          
-          <View style={styles.paymentCard}>
-            <Text style={styles.paymentMethod}>UPI • Card ending ***** 1234</Text>
-            
-            <Button
-              title="Update Payment Method"
-              onPress={handleUpdatePayment}
-            />
-          </View>
-        </View>
-
-        {/* Manage Subscription Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Manage Subscription</Text>
-          
-          <View style={styles.managementButtonsContainer}>
-            <Button
-              title="Pause Subscription"
-              onPress={handlePauseSubscription}
-              disabled={!isSubscriptionActive}
-              style={{ flex: 1 }}
-            />
-            
-            <Button
-              title="Cancel Subscription"
-              onPress={handleCancelSubscription}
-              style={{ flex: 1 }}
-            />
-          </View>
-          
-          <Text style={styles.managementInfo}>
-            You can cancel anytime. Access continues until the end of the billing period.
-          </Text>
-        </View>
-
-        {/* Footer Note */}
-        <Text style={styles.footerNote}>
-          Socius does not condition safety access on payment.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -178,53 +162,37 @@ const styles = StyleSheet.create({
   
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 30,
   },
 
   // ===== INFO CARD SECTION =====
   infoCard: {
     backgroundColor: '#F8F9FA',
-    borderRadius: 24,
-    paddingVertical: 15,
-    paddingHorizontal: 24,
-    marginBottom: 24,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E8EAED',
   },
 
   infoIconContainer: {
-    marginBottom: 16,
   },
 
   infoTitle: {
-    fontSize: 20,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 16,
   },
 
   infoLine: {
-    width: 50,
     height: 1,
     backgroundColor: '#D0D0D0',
-    marginBottom: 16,
   },
 
   infoDescription: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#555555',
     textAlign: 'center',
-    lineHeight: 21,
-    marginBottom: 14,
   },
 
   infoSubtext: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#333333',
     textAlign: 'center',
@@ -232,21 +200,15 @@ const styles = StyleSheet.create({
 
   // ===== SECTION STYLING =====
   section: {
-    marginBottom: 22,
   },
 
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
     color: '#2C3E50',
-    marginBottom: 12,
   },
 
   // ===== PLAN CARD =====
   planCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 16,
     borderWidth: 1,
     borderColor: '#E8EAED',
   },
@@ -262,39 +224,26 @@ const styles = StyleSheet.create({
   },
 
   planRight: {
-    alignItems: 'flex-end',
   },
 
   planName: {
-    fontSize: 16,
-    fontWeight: '600',
     color: '#2C3E50',
-    marginBottom: 4,
   },
 
   planBilling: {
-    fontSize: 13,
     fontWeight: '400',
-    color: '#666666',
   },
 
   planPrice: {
-    fontSize: 16,
-    fontWeight: '600',
     color: '#2C3E50',
-    marginBottom: 8,
   },
 
   planFrequency: {
-    fontSize: 12,
     fontWeight: '400',
     color: '#666666',
   },
 
   statusBadge: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 18,
     backgroundColor: '#D4E8DB',
   },
 
@@ -303,7 +252,6 @@ const styles = StyleSheet.create({
   },
 
   statusText: {
-    fontSize: 12,
     fontWeight: '600',
     color: '#4CAF50',
   },
@@ -312,133 +260,20 @@ const styles = StyleSheet.create({
     color: '#4CAF50',
   },
 
-  // ===== CONTRIBUTION CARD =====
-  contributionCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    overflow: 'hidden',
+  planDivider: {
+    backgroundColor: '#E8EAED',
   },
 
-  contributionRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+  contributionsList: {
   },
 
-  contributionRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#E8EAED',
-  },
-
-  checkIcon: {
-    marginRight: 12,
-    marginTop: 2,
+  contributionItem: {
   },
 
   contributionText: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: '#555555',
-    lineHeight: 20,
-    flex: 1,
   },
 
-  // ===== PAYMENT METHOD CARD =====
-  paymentCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-  },
-
-  paymentMethod: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#2C3E50',
-    marginBottom: 14,
-  },
-
-  updateButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: '#F5F5F5',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
-
-  updateButtonText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#2C3E50',
-  },
-
-  // ===== MANAGEMENT SECTION =====
-  managementButtonsContainer: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 14,
-  },
-
-  pauseButton: {
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: '#F5F5F5',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
-
-  pauseButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2C3E50',
-  },
-
-  cancelButton: {
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: '#DC5C69',
-  },
-
-  cancelButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#DC5C69',
-  },
-
-  managementInfo: {
-    fontSize: 13,
-    fontWeight: '400',
-    color: '#999999',
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-
-  // ===== FOOTER NOTE =====
-  footerNote: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: '#666666',
-    textAlign: 'center',
-    lineHeight: 21,
-    fontStyle: 'italic',
-    marginTop: 20,
-    marginBottom: 12,
+  actionsContainer: {
   },
 });
 

@@ -1,11 +1,16 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { useResponsive } from '../../utils/responsive';
+
 const SteppedAwayScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
+
   const handleBackHome = () => navigation.navigate('Home');
   const handleSetNotAvailable = () => navigation.navigate('Availability');
 
@@ -14,58 +19,76 @@ const SteppedAwayScreen = ({ navigation }) => {
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: spacing(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.statusCard}>
-          <LinearGradient
-            colors={['#EEF2F6', '#E5EAEE']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.statusIcon}
-          >
-            <Icon name="pause" size={28} color="#8C9199" />
-          </LinearGradient>
-          <Text style={styles.statusTitle}>You Can Step Away</Text>
-          <Text style={styles.statusSubtitle}>No explanation is required.</Text>
-        </View>
-
-        <View style={styles.centerTextBlock}>
-          <Text style={styles.centerLine}>You are not required to continue.</Text>
-          <Text style={styles.centerLine}>You are not expected to explain.</Text>
-          <Text style={styles.centerLine}>Your safety and comfort come first.</Text>
-        </View>
-
-        <View style={styles.bulletCard}>
-          <View style={styles.bulletRow}>
-            <Icon name="circle" size={8} color="#9AA3AB" />
-            <Text style={styles.bulletText}>You are removed from this awareness.</Text>
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, { 
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(40),
+          paddingBottom: vscale(60),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth, alignItems: 'center' }}>
+          <View style={[styles.statusCard, { 
+            borderRadius: scale(16),
+            padding: spacing(24),
+            marginBottom: vscale(30),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(3)
+          }]}>
+            <LinearGradient
+              colors={['#EEF2F6', '#E5EAEE']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.statusIcon, { width: scale(64), height: scale(64), borderRadius: scale(32), marginBottom: vscale(16) }]}
+            >
+              <Icon name="pause" size={scale(28)} color="#8C9199" />
+            </LinearGradient>
+            <Text style={[styles.statusTitle, { fontSize: ms(20), marginBottom: vscale(8) }]}>You Can Step Away</Text>
+            <Text style={[styles.statusSubtitle, { fontSize: ms(14) }]}>No explanation is required.</Text>
           </View>
-          <View style={styles.bulletRow}>
-            <Icon name="circle" size={8} color="#9AA3AB" />
-            <Text style={styles.bulletText}>The requester is not notified of your exit.</Text>
+
+          <View style={[styles.infoCard, { 
+            borderRadius: scale(16),
+            padding: spacing(20),
+            marginBottom: vscale(40),
+            borderWidth: scale(1)
+          }]}>
+            <Text style={[styles.infoText, { fontSize: ms(14), lineHeight: vscale(22) }]}>
+              It is always okay to decline or step away from a request. Your safety and comfort come first.
+            </Text>
           </View>
-          <View style={styles.bulletRow}>
-            <Icon name="circle" size={8} color="#9AA3AB" />
-            <Text style={styles.bulletText}>Others may still see the awareness.</Text>
+
+          <View style={[styles.buttonContainer, { gap: vscale(12) }]}>
+            <TouchableOpacity 
+              style={[styles.primaryButton, { 
+                height: vscale(56),
+                borderRadius: scale(12)
+              }]} 
+              onPress={handleBackHome}
+            >
+              <Text style={[styles.primaryButtonText, { fontSize: ms(16) }]}>Back to Home</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={[styles.secondaryButton, { 
+                height: vscale(56),
+                borderRadius: scale(12),
+                borderWidth: scale(1)
+              }]} 
+              onPress={handleSetNotAvailable}
+            >
+              <Text style={[styles.secondaryButtonText, { fontSize: ms(16) }]}>Set Not Available</Text>
+            </TouchableOpacity>
           </View>
-        </View>
-
-        <View style={styles.guidanceBlock}>
-          <Text style={styles.guidanceLine}>If a situation feels unclear or unsafe,</Text>
-          <Text style={styles.guidanceLine}>stepping away is the right choice.</Text>
-        </View>
-
-        <Button title="Return to Home" onPress={handleBackHome} variant="gradient" size="large" fullWidth />
-        <Button title="Set Not Available" onPress={handleSetNotAvailable} variant="white" size="large" fullWidth />
-
-        <View style={styles.footerNote}>
-          <Text style={styles.footerNoteText}>Socius does not assign responsibility.</Text>
-          <Text style={styles.footerNoteText}>Participation is always voluntary.</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -79,99 +102,60 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    alignItems: 'stretch',
   },
   statusCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    paddingHorizontal: 20,
-    paddingVertical: 18,
-    marginBottom: 16,
+    backgroundColor: '#F8F9FA',
+    borderColor: '#E9ECEF',
     alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    width: '100%',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
   },
   statusIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    alignItems: 'center',
   },
   statusTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#2C3E50',
+    fontFamily: 'Inter-Bold',
+    color: '#1A1C1E',
     textAlign: 'center',
-    marginBottom: 6,
   },
   statusSubtitle: {
-    fontSize: 14,
-    color: '#666666',
+    fontFamily: 'Inter-Regular',
+    color: '#6C757D',
     textAlign: 'center',
   },
-  centerTextBlock: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  centerLine: {
-    fontSize: 14,
-    color: '#2C3E50',
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  bulletCard: {
+  infoCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 16,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    borderColor: '#F1F3F5',
+    width: '100%',
   },
-  bulletRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-  },
-  bulletText: {
-    flex: 1,
-    fontSize: 14,
-    color: '#2C3E50',
-    lineHeight: 20,
-  },
-  guidanceBlock: {
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  guidanceLine: {
-    fontSize: 13,
-    color: '#666666',
+  infoText: {
+    fontFamily: 'Inter-Medium',
+    color: '#495057',
     textAlign: 'center',
   },
-  footerNote: {
-    alignItems: 'center',
-    marginTop: 8,
+  buttonContainer: {
+    width: '100%',
   },
-  footerNoteText: {
-    fontSize: 12,
-    color: '#999999',
-    textAlign: 'center',
+  primaryButton: {
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  primaryButtonText: {
+    fontFamily: 'Inter-Bold',
+    color: '#FFFFFF',
+  },
+  secondaryButton: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E9ECEF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  secondaryButtonText: {
+    fontFamily: 'Inter-SemiBold',
+    color: '#495057',
   },
 });
 

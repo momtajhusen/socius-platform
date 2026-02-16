@@ -1,15 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const HomeHeader = ({ onSettingsPress, onLogoPress }) => {
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.logoSection} onPress={onLogoPress} activeOpacity={0.8}>
-        <View style={styles.logoBubble}>
-          <View style={styles.logoDot1} />
-          <View style={styles.logoDot2} />
-        </View>
+        <Image 
+          source={require('../../assets/icons/icon-03.png')} 
+          style={styles.logoImage} 
+        />
         <Text style={styles.logoText}>Socius</Text>
       </TouchableOpacity>
 
@@ -27,13 +27,13 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    position: 'relative',
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: 0,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#E8EAED',
-    paddingTop:30,
   },
 
   logoSection: {
@@ -42,32 +42,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
 
-  logoBubble: {
-    position: 'relative',
-    width: 32,
-    height: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  logoDot1: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: '#DC5C69',
-  },
-
-  logoDot2: {
-    position: 'absolute',
-    left: 12,
-    top: 2,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: '#E8A8AC',
+  logoImage: {
+    width: 50,
+    height: 50,
+    resizeMode: 'contain',
   },
 
   logoText: {
@@ -78,6 +56,8 @@ const styles = StyleSheet.create({
 
   settingsButton: {
     padding: 8,
+    position: 'absolute',
+    right: 20,
   },
 });
 

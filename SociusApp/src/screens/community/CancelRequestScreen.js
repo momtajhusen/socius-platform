@@ -1,11 +1,14 @@
 import React from 'react';
- import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+ import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import { LinearGradient } from 'expo-linear-gradient';
 import Button from '../../components/common/Button';
+import { useResponsive } from '../../utils/responsive';
 
 const CancelRequestScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const handleSettings = () => {
     navigation.navigate('Settings');
   };
@@ -23,85 +26,112 @@ const CancelRequestScreen = ({ navigation }) => {
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={handleSettings} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={handleSettings} style={{ padding: scale(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
 
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center' }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Dialog Card */}
-        <View style={styles.dialogCard}>
-          {/* Pause Icon */}
-          <View style={styles.iconContainer}>
-            <LinearGradient
-              colors={['#F2F4F7', '#E3E7EB']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.pauseGradient}
-            >
-              <View style={styles.pauseBars}>
-                <View style={styles.pauseBar} />
-                <View style={[styles.pauseBar, { marginLeft: 8 }]} />
-              </View>
-            </LinearGradient>
+        <View style={{ width: contentWidth }}>
+          {/* Dialog Card */}
+          <View style={[styles.dialogCard, { 
+            borderRadius: scale(24),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(24),
+            paddingVertical: vscale(20),
+            marginBottom: vscale(28),
+            shadowOffset: { width: 0, height: vscale(4) },
+            shadowRadius: scale(12),
+            elevation: scale(4)
+          }]}>
+            {/* Pause Icon */}
+            <View style={[styles.iconContainer, { marginBottom: vscale(15) }]}>
+              <LinearGradient
+                colors={['#F2F4F7', '#E3E7EB']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.pauseGradient, { 
+                  width: scale(72), 
+                  height: scale(72), 
+                  borderRadius: scale(36),
+                  shadowOffset: { width: 0, height: vscale(2) },
+                  shadowRadius: scale(8),
+                  elevation: scale(4)
+                }]}
+              >
+                <View style={styles.pauseBars}>
+                  <View style={[styles.pauseBar, { width: scale(10), height: vscale(28), borderRadius: scale(4) }]} />
+                  <View style={[styles.pauseBar, { width: scale(10), height: vscale(28), borderRadius: scale(4), marginLeft: spacing(8) }]} />
+                </View>
+              </LinearGradient>
+            </View>
+
+            {/* Title */}
+            <Text style={[styles.dialogTitle, { fontSize: ms(20), marginBottom: vscale(10) }]}>Cancel This Request?</Text>
+
+            {/* Subtitle */}
+            <Text style={[styles.dialogSubtitle, { fontSize: ms(15) }]}>You can close this anytime.</Text>
           </View>
 
-          {/* Title */}
-          <Text style={styles.dialogTitle}>Cancel This Request?</Text>
-
-          {/* Subtitle */}
-          <Text style={styles.dialogSubtitle}>You can close this anytime.</Text>
-        </View>
-
-        {/* Info Section */}
-        <View style={styles.infoSection}>
-          <Text style={styles.infoText}>People nearby may have already seen your request. Canceling simply ends awareness.</Text>
-        </View>
-
-        {/* Details Box */}
-        <View style={styles.detailsBox}>
-          <View style={styles.bulletPoint}>
-            <Text style={styles.bulletText}>● Awareness will no longer be visible</Text>
+          {/* Info Section */}
+          <View style={[styles.infoSection, { marginBottom: vscale(20) }]}>
+            <Text style={[styles.infoText, { fontSize: ms(15), lineHeight: ms(24) }]}>People nearby may have already seen your request. Canceling simply ends awareness.</Text>
           </View>
-          <View style={styles.bulletPoint}>
-            <Text style={styles.bulletText}>● No one is notified about the cancellation</Text>
+
+          {/* Details Box */}
+          <View style={[styles.detailsBox, { 
+            borderRadius: scale(18),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(20),
+            paddingVertical: vscale(18),
+            marginBottom: vscale(28),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <View style={[styles.bulletPoint, { marginBottom: vscale(9) }]}>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: ms(22), marginLeft: spacing(12) }]}>● Awareness will no longer be visible</Text>
+            </View>
+            <View style={[styles.bulletPoint, { marginBottom: vscale(9) }]}>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: ms(22), marginLeft: spacing(12) }]}>● No one is notified about the cancellation</Text>
+            </View>
+            <View style={[styles.bulletPoint, { marginBottom: vscale(9) }]}>
+              <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: ms(22), marginLeft: spacing(12) }]}>● You can request again anytime.</Text>
+            </View>
           </View>
-          <View style={styles.bulletPoint}>
-            <Text style={styles.bulletText}>● You can request again anytime.</Text>
+
+          {/* Spacer */}
+          <View style={[styles.spacer, { height: vscale(20) }]} />
+
+          {/* Cancel Request Button */}
+          <Button
+            title="Cancel Request"
+            onPress={handleCancelRequest}
+            variant="gradient"
+            fullWidth
+          />
+
+          {/* Keep Active Button */}
+          <Button
+            title="Keep Request Active"
+            onPress={handleKeepActive}
+            variant="white"
+            fullWidth
+          />
+
+          {/* Footer Text */}
+          <View style={styles.footerSection}>
+            <Text style={[styles.footerText, { fontSize: ms(15), marginBottom: vscale(4) }]}>Socius does not require follow-up.</Text>
+            <Text style={[styles.footerSubtext, { fontSize: ms(14) }]}>You remain in control.</Text>
           </View>
+
+          <View style={[styles.bottomSpacer, { height: vscale(40) }]} />
         </View>
-
-        {/* Spacer */}
-        <View style={styles.spacer} />
-
-        {/* Cancel Request Button */}
-        <Button
-          title="Cancel Request"
-          onPress={handleCancelRequest}
-          variant="gradient"
-          fullWidth
-        />
-
-        {/* Keep Active Button */}
-        <Button
-          title="Keep Request Active"
-          onPress={handleKeepActive}
-          variant="white"
-          fullWidth
-        />
-
-        {/* Footer Text */}
-        <View style={styles.footerSection}>
-          <Text style={styles.footerText}>Socius does not require follow-up.</Text>
-          <Text style={styles.footerSubtext}>You remain in control.</Text>
-        </View>
-
-        <View style={styles.bottomSpacer} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,10 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useResponsive } from '../../utils/responsive';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const AvailabilityRolesScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const cards = [
     {
       title: 'You can use Socius in different ways',
@@ -26,64 +30,91 @@ const AvailabilityRolesScreen = ({ navigation }) => {
     'No expectations'
   ];
 
-  const handleUnderstand = () => {
-    navigation.navigate('BeingAvailable');
+  const handleUnderstand = async () => {
+    try {
+      await AsyncStorage.setItem('HAS_COMPLETED_ONBOARDING', 'true');
+    } catch (e) {
+      // ignore storage errors and proceed
+    }
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
+    });
   };
 
   return (
     <SafeAreaView style={styles.container}>
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(16), paddingTop: vscale(35), paddingBottom: vscale(30) }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Logo Header */}
-        <View style={styles.headerSection}>
-          <View style={styles.logoIcon}>
-            <Icon name="account-multiple" size={28} color="#DC5C69" />
+        <View style={{ width: contentWidth }}>
+          {/* Logo Header */}
+          <View style={[styles.headerSection, { marginBottom: vscale(28) }]}>
+            <Image 
+              source={require('../../assets/icons/icon-03.png')} 
+              style={{ width: scale(32), height: scale(32), resizeMode: 'contain', marginRight: spacing(8) }} 
+            />
+            <Text style={[styles.logoText, { fontSize: ms(28) }]}>Socius</Text>
           </View>
-          <Text style={styles.logoText}>Socius</Text>
+
+          {/* Title Section */}
+          <View style={[styles.titleSection, { marginBottom: vscale(28) }]}>
+            <Text style={[styles.mainTitle, { fontSize: ms(26), lineHeight: ms(32), marginBottom: vscale(8) }]}>Availability & Roles</Text>
+            <Text style={[styles.subtitle, { fontSize: ms(15), lineHeight: ms(22) }]}>How participation works on Socius</Text>
+          </View>
+
+          {/* Cards Container */}
+          <View style={[styles.cardsContainer, { marginBottom: vscale(16), gap: vscale(12) }]}>
+            {cards.map((card, index) => (
+              <View key={index} style={[styles.card, { 
+                borderRadius: scale(20), 
+                paddingHorizontal: spacing(16), 
+                paddingVertical: vscale(16),
+                borderWidth: scale(1),
+                shadowOffset: { width: 0, height: vscale(2) },
+                shadowRadius: scale(8),
+                elevation: scale(3)
+              }]}>
+                <Text style={[styles.cardTitle, { fontSize: ms(15), lineHeight: ms(20), marginBottom: vscale(12) }]}>{card.title}</Text>
+                <View style={[styles.cardDivider, { height: scale(1), marginBottom: vscale(12) }]} />
+                <Text style={[styles.cardDescription, { fontSize: ms(14), lineHeight: ms(20) }]}>{card.description}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Bullet Points Card */}
+          <View style={[styles.bulletCard, { 
+            borderRadius: scale(20), 
+            paddingHorizontal: spacing(16), 
+            paddingVertical: vscale(16), 
+            marginBottom: vscale(24),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(8),
+            elevation: scale(3)
+          }]}>
+            {bulletPoints.map((point, index) => (
+              <View key={index} style={[styles.bulletRow, { marginBottom: vscale(12) }]}>
+                <View style={[styles.bulletPoint, { width: scale(6), height: scale(6), borderRadius: scale(3), marginRight: spacing(12) }]} />
+                <Text style={[styles.bulletText, { fontSize: ms(14), lineHeight: ms(20) }]}>{point}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Understand Button */}
+          <Button
+            title="I Understand"
+            onPress={handleUnderstand}
+            variant="primary"
+            fullWidth
+          />
+
+          {/* Footer Text */}
+          <Text style={[styles.footerText, { fontSize: ms(13), lineHeight: ms(20) }]}>
+            Socius never assigns responsibility or expects action.
+          </Text>
         </View>
-
-        {/* Title Section */}
-        <View style={styles.titleSection}>
-          <Text style={styles.mainTitle}>Availability & Roles</Text>
-          <Text style={styles.subtitle}>How participation works on Socius</Text>
-        </View>
-
-        {/* Cards Container */}
-        <View style={styles.cardsContainer}>
-          {cards.map((card, index) => (
-            <View key={index} style={styles.card}>
-              <Text style={styles.cardTitle}>{card.title}</Text>
-              <View style={styles.cardDivider} />
-              <Text style={styles.cardDescription}>{card.description}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Bullet Points Card */}
-        <View style={styles.bulletCard}>
-          {bulletPoints.map((point, index) => (
-            <View key={index} style={styles.bulletRow}>
-              <View style={styles.bulletPoint} />
-              <Text style={styles.bulletText}>{point}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Understand Button */}
-        <Button
-          title="I Understand"
-          onPress={handleUnderstand}
-          variant="primary"
-          fullWidth
-        />
-
-        {/* Footer Text */}
-        <Text style={styles.footerText}>
-          Socius never assigns responsibility or expects action.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -97,9 +128,6 @@ const styles = StyleSheet.create({
   
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 35,
-    paddingBottom: 30,
   },
 
   // ===== HEADER SECTION =====
@@ -107,155 +135,85 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 28,
   },
 
   logoIcon: {
-    marginRight: 8,
   },
 
   logoText: {
-    fontSize: 28,
     fontWeight: '600',
     color: '#DC5C69',
   },
 
   // ===== TITLE SECTION =====
   titleSection: {
-    marginBottom: 28,
     alignItems: 'center',
   },
 
   mainTitle: {
-    fontSize: 26,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 8,
-    lineHeight: 32,
   },
 
   subtitle: {
-    fontSize: 15,
     fontWeight: '400',
     color: '#888888',
     textAlign: 'center',
-    lineHeight: 22,
   },
 
   // ===== CARDS CONTAINER =====
   cardsContainer: {
-    marginBottom: 16,
-    gap: 12,
   },
 
   card: {
     backgroundColor: '#F8F9FA',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderWidth: 1,
     borderColor: '#E8EAED',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
   },
 
   cardTitle: {
-    fontSize: 15,
     fontWeight: '600',
     color: '#2C3E50',
-    marginBottom: 12,
-    lineHeight: 20,
   },
 
   cardDivider: {
-    height: 1,
     backgroundColor: '#E8EAED',
-    marginBottom: 12,
   },
 
   cardDescription: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#555555',
-    lineHeight: 20,
   },
 
   // ===== BULLET POINTS CARD =====
   bulletCard: {
     backgroundColor: '#F8F9FA',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    marginBottom: 24,
-    borderWidth: 1,
     borderColor: '#E8EAED',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
   },
 
   bulletRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-  },
-
-  bulletRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
   },
 
   bulletPoint: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
     backgroundColor: '#2C3E50',
-    marginRight: 12,
   },
 
   bulletText: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#555555',
-    lineHeight: 20,
-  },
-
-  // ===== UNDERSTAND BUTTON =====
-  understandButton: {
-    paddingVertical: 15,
-    paddingHorizontal: 24,
-    borderRadius: 26,
-    backgroundColor: '#DC5C69',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-    shadowColor: '#DC5C69',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-
-  understandButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
   },
 
   // ===== FOOTER TEXT =====
   footerText: {
-    fontSize: 13,
     fontWeight: '400',
     color: '#888888',
     textAlign: 'center',
-    lineHeight: 20,
   },
 });
 

@@ -1,23 +1,65 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, Linking, Alert, Platform } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, Image, Animated, Easing } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import HomeHeader from '../../components/common/HomeHeader';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useResponsive } from '../../utils/responsive';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const HomeScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const [isAvailable, setIsAvailable] = useState(true);
+  const [availabilityWidth, setAvailabilityWidth] = useState(0);
+  const [toggleAnim] = useState(new Animated.Value(0));
 
-  const quickActions = [
-    { id: 1, label: 'Unsafe walk', icon: 'walk' },
-    { id: 2, label: 'Blood needed', icon: 'water-opacity' },
-    { id: 3, label: 'Car issue', icon: 'car' }
-  ];
+  useEffect(() => {
+    checkOnboardingStatus();
+  }, []);
+
+  const checkOnboardingStatus = async () => {
+    try {
+      const hasCompleted = await AsyncStorage.getItem('HAS_COMPLETED_ONBOARDING');
+      if (!hasCompleted) {
+        navigation.navigate('AvailabilityRoles');
+      }
+    } catch (error) {
+      console.error('Error checking onboarding status:', error);
+    }
+  };
+
+  const handleAvailabilityToggle = async (value) => {
+    if (value === true) {
+      try {
+        const hasCompleted = await AsyncStorage.getItem('HAS_COMPLETED_ONBOARDING');
+        if (!hasCompleted) {
+          navigation.navigate('AvailabilityRoles');
+          return;
+        }
+      } catch (error) {
+        console.error('Error checking onboarding status:', error);
+      }
+    }
+    Animated.timing(toggleAnim, {
+      toValue: value ? 0 : 1,
+      duration: 220,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: true,
+    }).start();
+    setIsAvailable(value);
+  };
 
   const emergencyContacts = [
-    { id: 1, label: 'Police', icon: 'shield-alert', phone: '100' },
-    { id: 2, label: 'Ambulance', icon: 'hospital-box', phone: '108' },
-    { id: 3, label: "Women's Safety", icon: 'account-heart', phone: '1091' },
-    { id: 4, label: 'Local Helpline', icon: 'phone', phone: '112' }
+    { id: 1, label: 'Police', icon: require('../../assets/home_icons/2.png'), phone: '100' },
+    { id: 2, label: 'Ambulance', icon: require('../../assets/home_icons/4.png'), phone: '108' },
+    { id: 3, label: "Women's Safety", icon: require('../../assets/home_icons/5.png'), phone: '1091' },
+    { id: 4, label: 'Local Helpline', icon: require('../../assets/home_icons/3.png'), phone: '112' }
+  ];
+
+  const quickActions = [
+    { id: 1, label: 'Unsafe walk', icon: require('../../assets/home_icons/shoose.png') },
+    { id: 2, label: 'Blood needed', icon: require('../../assets/home_icons/bolld.png') },
+    { id: 3, label: 'Car issue', icon: require('../../assets/home_icons/car.png') }
   ];
 
   const handleSettings = () => {
@@ -25,7 +67,7 @@ const HomeScreen = ({ navigation }) => {
   };
 
   const handleQuickAction = (action) => {
-    console.log('Quick action:', action);
+    navigation.navigate('BeingFollowed', { source: 'quick_action', action: action?.label });
   };
 
   const handleEmergencyContact = (contact) => {
@@ -36,7 +78,7 @@ const HomeScreen = ({ navigation }) => {
   };
 
   const handlePresence = () => {
-    console.log('Need Presence button pressed');
+    navigation.navigate('WhatsHappening');
   };
 
   return (
@@ -47,140 +89,156 @@ const HomeScreen = ({ navigation }) => {
       />
 
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing(20), paddingTop: vscale(12) }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Connected Message */}
-        <Text style={styles.connectedMessage}>
-          You're connected to people nearby.
-        </Text>
-
-        {/* Availability Toggle */}
-        <View style={styles.availabilityContainer}>
-          <TouchableOpacity
-            style={[
-              styles.availabilityButton,
-              isAvailable && styles.availabilityButtonActive
-            ]}
-            onPress={() => setIsAvailable(true)}
-          >
-            {isAvailable && (
-              <LinearGradient
-                colors={['#EC6E63', '#D84D42']}
-                start={{ x: 0.2, y: 0.0 }}
-                end={{ x: 0.8, y: 1.0 }}
-                style={styles.availabilityGradientFill}
-              />
-            )}
-            <Text style={[
-              styles.availabilityButtonText,
-              isAvailable && styles.availabilityButtonTextActive
-            ]}>
-              Available
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.availabilityButton,
-              !isAvailable && styles.availabilityButtonActive
-            ]}
-            onPress={() => setIsAvailable(false)}
-          >
-            {!isAvailable && (
-              <LinearGradient
-                colors={['#EC6E63', '#D84D42']}
-                start={{ x: 0.2, y: 0.0 }}
-                end={{ x: 0.8, y: 1.0 }}
-                style={styles.availabilityGradientFill}
-              />
-            )}
-            <Text style={[
-              styles.availabilityButtonText,
-              !isAvailable && styles.availabilityButtonTextActive
-            ]}>
-              Not Available
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Quick Actions */}
-        <View style={styles.quickActionsContainer}>
-          {quickActions.map((action) => (
-            <TouchableOpacity
-              key={action.id}
-              style={styles.quickActionButton}
-              onPress={() => handleQuickAction(action)}
-            >
-              <Icon name={action.icon} size={20} color="#DC5C69" />
-              <Text style={styles.quickActionLabel}>{action.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <Text style={styles.quickActionSubtext}>
-          Quick actions based on what you face often.
-        </Text>
-
-        {/* Need Presence Section */}
-        <View style={styles.presenceSection}>
-          <TouchableOpacity onPress={handlePresence} activeOpacity={0.9}>
-            <View style={styles.presenceButtonContainer}>
-              <LinearGradient
-                colors={['#B93F3F', '#8E2D2D']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.presenceOuterRing}
-              />
-              <LinearGradient
-                colors={['#EC6E63', '#D84D42']}
-                start={{ x: 0.2, y: 0.0 }}
-                end={{ x: 0.8, y: 1.0 }}
-                style={styles.presenceInnerCircle}
-              />
-              <LinearGradient
-                colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0.0)']}
-                start={{ x: 0.5, y: 0.0 }}
-                end={{ x: 0.5, y: 0.6 }}
-                style={styles.presenceGlossTop}
-              />
-              <LinearGradient
-                colors={['rgba(0,0,0,0.18)', 'rgba(0,0,0,0.0)']}
-                start={{ x: 0.5, y: 1.0 }}
-                end={{ x: 0.5, y: 0.4 }}
-                style={styles.presenceInnerShadow}
-              />
-              <View style={styles.presenceIconWrapper}>
-                <Icon name="account-multiple-plus" size={64} color="#FFFFFF" />
-              </View>
-            </View>
-          </TouchableOpacity>
-
-          {/* Title and Description */}
-          <Text style={styles.presenceTitle}>Need Presence</Text>
-          <Text style={styles.presenceSubtitle}>
-            Calm local support, no escalation
+        <View style={{ width: contentWidth, alignSelf: 'center' }}>
+          {/* Connected Message */}
+          <Text style={[styles.connectedMessage, { fontSize: ms(18), marginBottom: vscale(12), lineHeight: ms(26) }]}>
+            You're connected to people nearby.
           </Text>
-        </View>
 
-        {/* Emergency Contacts Grid */}
-        <View style={styles.emergencyContactsContainer}>
-          {emergencyContacts.map((contact) => (
+          <View
+            style={[styles.availabilityContainer, { padding: scale(2), marginBottom: vscale(15), borderRadius: scale(24), borderWidth: scale(1), shadowRadius: scale(8) }]}
+            onLayout={(event) => {
+              setAvailabilityWidth(event.nativeEvent.layout.width);
+            }}
+          >
+            {availabilityWidth > 0 && (
+              <Animated.View
+                style={[
+                  styles.availabilitySlider,
+                  {
+                    width: availabilityWidth / 2 - scale(4),
+                    transform: [
+                      {
+                        translateX: toggleAnim.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [scale(2), availabilityWidth / 2],
+                        }),
+                      },
+                    ],
+                  },
+                ]}
+              >
+                <LinearGradient
+                  colors={['#EC6E63', '#D84D42']}
+                  start={{ x: 0.2, y: 0.0 }}
+                  end={{ x: 0.8, y: 1.0 }}
+                  style={styles.availabilitySliderGradient}
+                />
+              </Animated.View>
+            )}
             <TouchableOpacity
-              key={contact.id}
-              style={styles.emergencyContactButton}
-              onPress={() => handleEmergencyContact(contact)}
+              style={[
+                styles.availabilityButton,
+                { paddingVertical: vscale(8), paddingHorizontal: spacing(16), borderRadius: scale(22) }
+              ]}
+              onPress={() => handleAvailabilityToggle(true)}
             >
-              <View style={styles.emergencyContactIconWrapper}>
-                <Icon name={contact.icon} size={28} color="#DC5C69" />
-              </View>
-              <Text style={styles.emergencyContactLabel}>{contact.label}</Text>
+              <Text style={[
+                styles.availabilityButtonText,
+                isAvailable && styles.availabilityButtonTextActive,
+                { fontSize: ms(14) }
+              ]}>
+                Available
+              </Text>
             </TouchableOpacity>
-          ))}
-        </View>
 
-        {/* Spacer */}
-        <View style={styles.spacer} />
+            <TouchableOpacity
+              style={[
+                styles.availabilityButton,
+                { paddingVertical: vscale(8), paddingHorizontal: spacing(16), borderRadius: scale(22) }
+              ]}
+              onPress={() => handleAvailabilityToggle(false)}
+            >
+              <Text style={[
+                styles.availabilityButtonText,
+                !isAvailable && styles.availabilityButtonTextActive,
+                { fontSize: ms(14) }
+              ]}>
+                Not Available
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={[{ fontSize: ms(12), marginBottom: vscale(5) }]}>
+            Bookmarks
+          </Text>
+          {/* Quick Actions */}
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: spacing(10), paddingRight: spacing(20) }}
+            style={[styles.quickActionsContainer, { marginBottom: vscale(12) }]}
+          >
+            {quickActions.map((action) => (
+              <TouchableOpacity
+                key={action.id}
+                style={[styles.quickActionButton, { paddingHorizontal: spacing(10), height: vscale(40), borderRadius: scale(24), borderWidth: scale(1), shadowRadius: scale(6) }]}
+                onPress={() => handleQuickAction(action)}
+              >
+                <Image 
+                  source={action.icon} 
+                  style={{ width: scale(22), height: scale(22) }} 
+                  resizeMode="contain" 
+                />
+                <Text 
+                  style={[styles.quickActionLabel, { fontSize: ms(12), marginLeft: spacing(8) }]}
+                  numberOfLines={1}
+                >
+                  {action.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          <Text style={[styles.quickActionSubtext, { fontSize: ms(13), marginBottom: vscale(20) }]}>
+            Quick actions based on what you face often.
+          </Text>
+
+          {/* Need Presence Section */}
+          <View style={[styles.presenceSection, { marginBottom: vscale(40) }]}>
+            <TouchableOpacity onPress={handlePresence} activeOpacity={0.9}>
+              <View style={[styles.presenceButtonContainer, { width: scale(180), height: scale(180), borderRadius: scale(90), marginBottom: vscale(5) }]}>
+                <Image 
+                  source={require('../../assets/home_icons/1.png')} 
+                  style={{ width: scale(180), height: scale(180) }} 
+                  resizeMode="contain" 
+                />
+              </View>
+            </TouchableOpacity>
+
+            {/* Title and Description */}
+            <Text style={[styles.presenceTitle, { fontSize: ms(20), marginBottom: vscale(6) }]}>Need Presence</Text>
+            <Text style={[styles.presenceSubtitle, { fontSize: ms(13), lineHeight: ms(22), marginBottom: vscale(8)  }]}>
+              Calm local support, no escalation
+            </Text>
+          </View>
+
+          {/* Emergency Contacts Grid */}
+          <View style={[styles.emergencyContactsContainer, { gap: spacing(12) }]}>
+            {emergencyContacts.map((contact) => (
+              <TouchableOpacity
+                key={contact.id}
+                style={[styles.emergencyContactButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(14), borderRadius: scale(18), borderWidth: scale(1), shadowRadius: scale(6) }]}
+                onPress={() => handleEmergencyContact(contact)}
+              >
+                <View style={[styles.emergencyContactIconWrapper, { marginRight: spacing(12) }]}>
+                  <Image 
+                    source={contact.icon} 
+                    style={{ width: scale(30), height: scale(30) }} 
+                    resizeMode="contain" 
+                  />
+                </View>
+                <Text style={[styles.emergencyContactLabel, { fontSize: ms(13) }]}>{contact.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Spacer */}
+          <View style={[styles.spacer, { height: vscale(20) }]} />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -194,48 +252,34 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    // paddingBottom: 180,
   },
 
   // ===== CONNECTED MESSAGE =====
   connectedMessage: {
-    fontSize: 18,
     fontWeight: '400',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 12,
-    lineHeight: 26,
   },
 
   // ===== AVAILABILITY TOGGLE =====
   availabilityContainer: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    padding: 3,
-    marginBottom: 28,
-    borderWidth: 1,
+    backgroundColor: '#ECEFF4',
     borderColor: '#D0D5DD',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    shadowOpacity: 0.12,
+    elevation: 3,
   },
 
   availabilityButton: {
     flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
 
   availabilityButtonActive: {
-    backgroundColor: '#DC5C69',
   },
   availabilityGradientFill: {
     position: 'absolute',
@@ -243,59 +287,60 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
     bottom: 0,
-    borderRadius: 26,
   },
 
   availabilityButtonText: {
-    fontSize: 16,
     fontWeight: '600',
-    color: '#2C3E50',
+    color: '#6B7280',
   },
 
   availabilityButtonTextActive: {
     color: '#FFFFFF',
   },
 
+  availabilitySlider: {
+    position: 'absolute',
+    top: 2,
+    bottom: 2,
+    left: 0,
+    borderRadius: 22,
+    shadowColor: 'rgba(0,0,0,0.25)',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+
+  availabilitySliderGradient: {
+    flex: 1,
+    borderRadius: 22,
+  },
+
   // ===== QUICK ACTIONS =====
   quickActionsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 12,
   },
 
   quickActionButton: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 24,
-    borderWidth: 1,
+    paddingHorizontal: 12,
     borderColor: '#D0D5DD',
     backgroundColor: '#FFFFFF',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
-    shadowRadius: 6,
     elevation: 2,
   },
 
   quickActionLabel: {
-    fontSize: 13,
     fontWeight: '500',
     color: '#2C3E50',
     textAlign: 'left',
-    marginLeft: 8,
   },
 
   quickActionSubtext: {
-    fontSize: 13,
     fontWeight: '400',
     color: '#999999',
     textAlign: 'center',
-    marginBottom: 20,
     fontStyle: 'italic',
     letterSpacing: 0.3,
   },
@@ -303,81 +348,23 @@ const styles = StyleSheet.create({
   // ===== PRESENCE SECTION =====
   presenceSection: {
     alignItems: 'center',
-    marginBottom: 15,
   },
 
   presenceButtonContainer: {
-    width: 180,
-    height: 180,
-    borderRadius: 90,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
-    shadowColor: '#C84242',
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.35,
-    shadowRadius: 22,
-    elevation: 14,
     overflow: 'visible',
-  },
-  presenceOuterRing: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    borderRadius: 90,
-  },
-  presenceInnerCircle: {
-    position: 'absolute',
-    left: 10,
-    right: 10,
-    top: 10,
-    bottom: 10,
-    borderRadius: 80,
-  },
-  presenceGlossTop: {
-    position: 'absolute',
-    left: 18,
-    right: 18,
-    top: 16,
-    height: 54,
-    borderTopLeftRadius: 80,
-    borderTopRightRadius: 80,
-    borderBottomLeftRadius: 80,
-    borderBottomRightRadius: 80,
-    overflow: 'hidden',
-  },
-  presenceInnerShadow: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
-    bottom: 10,
-    height: 60,
-    width: 100,
-    borderRadius: 70,
-  },
-  presenceIconWrapper: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 
   presenceTitle: {
-    fontSize: 26,
     fontWeight: '700',
     color: '#2C3E50',
-    marginBottom: 6,
   },
 
   presenceSubtitle: {
-    fontSize: 15,
     fontWeight: '400',
     color: '#666666',
     textAlign: 'center',
-    lineHeight: 22,
   },
 
   // ===== EMERGENCY CONTACTS GRID =====
@@ -385,15 +372,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    gap: 12,
   },
 
   emergencyContactButton: {
     width: '48%',
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    borderWidth: 1,
     borderColor: '#D0D5DD',
     backgroundColor: '#FFFFFF',
     flexDirection: 'row',
@@ -401,17 +383,14 @@ const styles = StyleSheet.create({
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
-    shadowRadius: 6,
     elevation: 2,
   },
 
   emergencyContactIconWrapper: {
-    marginRight: 12,
     flexShrink: 0,
   },
 
   emergencyContactLabel: {
-    fontSize: 16,
     fontWeight: '600',
     color: '#2C3E50',
     flex: 1,
@@ -419,7 +398,6 @@ const styles = StyleSheet.create({
 
   // ===== SPACER =====
   spacer: {
-    height: 20,
   },
 });
 

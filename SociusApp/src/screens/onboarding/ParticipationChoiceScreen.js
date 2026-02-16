@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, Image } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useResponsive } from '../../utils/responsive';
 import Button from '../../components/common/Button';
 import Header from '../../components/common/Header';
 
@@ -29,13 +30,15 @@ const ParticipationChoiceScreen = ({ navigation }) => {
 
   const notificationTypes = [
     'Calm Presence',
-    'Community Safety',
-    'Elder Support',
-    'Women\'s Safety',
-    'Medical Assistance',
-    'Language Help',
+    'Personal Safety',
+    'Community Awareness',
+    'Medical Support',
     'Blood Donation',
-    'General Support'
+    'Transport / Lift Help',
+    'Tools / Repair Assistance',
+    'Language & Translation',
+    'General Help',
+    'Awareness Only',
   ];
 
   const toggleNotification = (type) => {
@@ -50,6 +53,7 @@ const ParticipationChoiceScreen = ({ navigation }) => {
     navigation.navigate('IdentityVerification');
   };
 
+  const { contentWidth, titleFont, subtitleFont, bodyFont, smallFont, isTablet, scale, vscale, spacing } = useResponsive();
   return (
     <SafeAreaView style={styles.container}>
       <Header 
@@ -59,67 +63,70 @@ const ParticipationChoiceScreen = ({ navigation }) => {
       />
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(16), paddingTop: vscale(16), paddingBottom: vscale(130) }]}
         showsVerticalScrollIndicator={false}
       >
-        
-
-        {/* Title Section */}
-        <View style={styles.titleSection}>
-          <Text style={styles.mainTitle}>How would you like to participate?</Text>
-          <Text style={styles.subtitle}>
-            You can change this anytime. There is no obligation to respond.
-          </Text>
-        </View>
+        <View style={{ width: contentWidth }}>
+          <View style={[styles.titleSection, { marginBottom: vscale(28) }]}>
+            <Text style={[styles.mainTitle, { fontSize: titleFont(20), lineHeight: titleFont(32), marginBottom: vscale(10) }]}>How would you like to participate?</Text>
+            <Text style={[styles.subtitle, { fontSize: subtitleFont(15), lineHeight: subtitleFont(22) }]}>You can change this anytime. There is no obligation to respond.</Text>
+          </View>
 
         {/* Role Selection Cards */}
-        <View style={styles.rolesContainer}>
+        <View style={[styles.rolesContainer, { flexDirection: 'row', gap: spacing(10) }]}>
           {roles.map((role) => (
             <TouchableOpacity
               key={role.id}
               style={[
                 styles.roleCard,
-                selectedRole === role.id && styles.roleCardSelected
+                selectedRole === role.id && styles.roleCardSelected,
+                { 
+                  padding: spacing(12), 
+                  borderRadius: scale(16), 
+                  borderWidth: scale(1),
+                  flex: 1, // Ensure cards take equal width in row
+                }
               ]}
               onPress={() => setSelectedRole(role.id)}
             >
-              <View style={styles.roleHeader}>
+              <View style={[styles.roleHeader, { marginBottom: vscale(8) }]}>
                 <View style={[
                   styles.roleIcon,
-                  selectedRole === role.id && styles.roleIconSelected
+                  selectedRole === role.id && styles.roleIconSelected,
+                  { width: scale(44), height: scale(44), borderRadius: scale(22) }
                 ]}>
                   {role.id === 'Community Member' ? (
                     <Image
                       source={require('../../assets/icons/icon-25.png')}
-                      style={styles.roleIconImage}
+                      style={[styles.roleIconImage, { width: scale(40), height: scale(40) }]}
                     />
                   ) : (
                     <Image
                       source={require('../../assets/icons/icon-10.png')}
-                      style={styles.roleIconImage}
+                      style={[styles.roleIconImage, { width: scale(40), height: scale(40) }]}
                     />
                   )}
                 </View>
               </View>
 
               <View style={styles.roleTextContent}>
-                <View style={styles.roleTitleContainer}>
-                  <Text style={styles.roleTitle}>{role.title}</Text>
+                <View style={[styles.roleTitleContainer, { marginBottom: vscale(4) }]}>
+                  <Text style={[styles.roleTitle, { fontSize: subtitleFont(14) }] }>{role.title}</Text>
                   {role.subtitle && (
-                    <Text style={styles.roleSubtitle}>{role.subtitle}</Text>
+                    <Text style={[styles.roleSubtitle, { fontSize: smallFont(10), marginLeft: spacing(4) }]}>{role.subtitle}</Text>
                   )}
                 </View>
-                <Text style={styles.roleDescription}>{role.description}</Text>
+                <Text style={[styles.roleDescription, { fontSize: bodyFont(11), lineHeight: bodyFont(15) }]}>{role.description}</Text>
               </View>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Notification Types Section */}
-        <View style={styles.notificationSection}>
-          <Text style={styles.notificationTitle}>What would you like to be notified about?</Text>
+        <View style={[styles.notificationSection, { marginTop: vscale(32), marginBottom: vscale(24) }]}>
+          <Text style={[styles.notificationTitle, { fontSize: subtitleFont(16), marginBottom: vscale(16) }]}>What would you like to be notified about?</Text>
           
-          <View style={styles.tagsContainer}>
+          <View style={[styles.tagsContainer, { gap: spacing(10) }]}>
             {notificationTypes.map((type) => {
               const isSelected = selectedNotifications.includes(type);
               return (
@@ -127,13 +134,15 @@ const ParticipationChoiceScreen = ({ navigation }) => {
                   key={type}
                   style={[
                     styles.tag,
-                    isSelected && styles.tagSelected
+                    isSelected && styles.tagSelected,
+                    { paddingHorizontal: spacing(16), paddingVertical: vscale(8), borderRadius: scale(20), borderWidth: scale(1) }
                   ]}
                   onPress={() => toggleNotification(type)}
                 >
                   <Text style={[
                     styles.tagText,
-                    isSelected && styles.tagTextSelected
+                    isSelected && styles.tagTextSelected,
+                    { fontSize: smallFont(13) }
                   ]}>
                     {type}
                   </Text>
@@ -143,14 +152,12 @@ const ParticipationChoiceScreen = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Info Text */}
-        <Text style={styles.infoText}>
-          You will only see requests related to what you select.
-        </Text>
+        <Text style={[styles.infoText, { fontSize: smallFont(13), marginTop: vscale(12), lineHeight: smallFont(18) }]}>You will only see requests related to what you select.</Text>
+        </View>
       </ScrollView>
 
       {/* Continue Button */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingHorizontal: spacing(20), paddingVertical: vscale(16), paddingBottom: vscale(24), borderTopWidth: 0 }]}>
         <Button 
           title="Continue" 
           onPress={handleContinue}
@@ -169,67 +176,46 @@ const styles = StyleSheet.create({
   
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 130,
   },
-
- 
 
   // ===== TITLE SECTION =====
   titleSection: {
-    marginBottom: 28,
     alignItems: 'center',
   },
 
   mainTitle: {
-    fontSize: 20,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 10,
-    lineHeight: 32,
   },
 
   subtitle: {
-    fontSize: 15,
     fontWeight: '400',
     color: '#666666',
     textAlign: 'center',
-    lineHeight: 22,
   },
 
   // ===== ROLE CARDS =====
   rolesContainer: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 28,
   },
 
   roleCard: {
     flex: 1,
-    borderWidth: 2,
     borderColor: '#E8EAED',
-    borderRadius: 18,
-    padding: 16,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
   },
 
   roleCardSelected: {
     borderColor: '#DC5C69',
-    borderWidth: 2,
+    backgroundColor: '#FFF5F6',
   },
 
   roleHeader: {
-    marginBottom: 12,
     alignItems: 'center',
   },
 
   roleIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
     backgroundColor: '#F8F9FA',
     justifyContent: 'center',
     alignItems: 'center',
@@ -239,8 +225,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEE8EA',
   },
   roleIconImage: {
-    width: 62,
-    height: 62,
     resizeMode: 'contain',
   },
 
@@ -251,44 +235,35 @@ const styles = StyleSheet.create({
   roleTitleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
     justifyContent: 'center',
     flexWrap: 'wrap',
   },
 
   roleTitle: {
-    fontSize: 16,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
   },
 
   roleSubtitle: {
-    fontSize: 13,
     fontWeight: '400',
-    color: '#999999',
-    marginLeft: 4,
+    color: '#9CA3AF',
     textAlign: 'center',
   },
 
   roleDescription: {
-    fontSize: 13,
     fontWeight: '400',
     color: '#666666',
     textAlign: 'center',
-    lineHeight: 19,
   },
 
   // ===== NOTIFICATION SECTION =====
   notificationSection: {
-    marginBottom: 20,
   },
 
   notificationTitle: {
-    fontSize: 18,
     fontWeight: '700',
     color: '#2C3E50',
-    marginBottom: 16,
     textAlign: 'center',
   },
 
@@ -296,16 +271,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 10,
-    marginBottom: 16,
   },
 
   tag: {
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: 20,
     backgroundColor: '#F8F9FA',
-    borderWidth: 1,
     borderColor: '#E8EAED',
   },
 
@@ -315,7 +284,6 @@ const styles = StyleSheet.create({
   },
 
   tagText: {
-    fontSize: 14,
     fontWeight: '600',
     color: '#2C3E50',
     textAlign: 'center',
@@ -327,12 +295,9 @@ const styles = StyleSheet.create({
 
   // ===== INFO TEXT =====
   infoText: {
-    fontSize: 14,
     fontWeight: '400',
-    color: '#999999',
+    color: '#9CA3AF',
     textAlign: 'center',
-    lineHeight: 21,
-    marginBottom: 12,
   },
 
   // ===== FOOTER BUTTON =====
@@ -341,18 +306,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    paddingBottom: 22,
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
     borderTopColor: '#E8EAED',
-  },
-
-  buttonStyle: {
-    borderRadius: 26,
-    height: 50,
-    backgroundColor: '#DC5C69',
   },
 });
 

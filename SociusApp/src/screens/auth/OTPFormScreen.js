@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Keyboard } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useResponsive } from '../../utils/responsive';
 import Button from '../../components/common/Button';
 import Header from '../../components/common/Header';
 
@@ -7,6 +9,8 @@ const OTPVerificationScreen = ({ navigation }) => {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(30);
   const [canResend, setCanResend] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const otpInputs = useRef([]);
 
   useEffect(() => {
@@ -25,31 +29,70 @@ const OTPVerificationScreen = ({ navigation }) => {
     return () => clearInterval(interval);
   }, [canResend]);
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (otpInputs.current[0]) {
+        otpInputs.current[0].focus();
+      }
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
   const handleOTPChange = (value, index) => {
     const newOtp = [...otp];
     newOtp[index] = value;
     setOtp(newOtp);
 
-    // Auto-focus next input
     if (value && index < 5) {
       otpInputs.current[index + 1]?.focus();
+    }
+
+    if (value) {
+      const isComplete = newOtp.every(digit => digit !== '');
+      if (isComplete) {
+        Keyboard.dismiss();
+      }
     }
   };
 
   const handleBackspace = (index) => {
-    if (otp[index] === '' && index > 0) {
+    const newOtp = [...otp];
+
+    if (index > 0) {
+      if (newOtp[index] !== '') {
+        newOtp[index] = '';
+      } else {
+        newOtp[index - 1] = '';
+      }
+      setOtp(newOtp);
       otpInputs.current[index - 1]?.focus();
+      return;
+    }
+
+    if (index === 0 && newOtp[0] !== '') {
+      newOtp[0] = '';
+      setOtp(newOtp);
     }
   };
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const otpCode = otp.join('');
     if (otpCode.length === 6) {
+      setIsVerifying(true);
+      // Simulate API verification
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      setIsVerifying(false);
       navigation.navigate('ProfileInfo');
     }
   };
 
-  const handleResendOTP = () => {
+  const handleResendOTP = async () => {
+    setIsResending(true);
+    // Simulate API resend
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    setIsResending(false);
+    
     setOtp(['', '', '', '', '', '']);
     setTimer(30);
     setCanResend(false);
@@ -59,6 +102,9 @@ const OTPVerificationScreen = ({ navigation }) => {
 
   const otpFilled = otp.every(digit => digit !== '');
 
+  const { contentWidth, ms, spacing, vscale, scale, otpSize, radius } = useResponsive();
+  const otpFont = Math.round(otpSize * 0.42);
+
   return (
     <SafeAreaView style={styles.container}>
       <Header 
@@ -66,67 +112,86 @@ const OTPVerificationScreen = ({ navigation }) => {
         onBackPress={() => navigation.goBack()} 
         style={{ borderBottomWidth: 0 }}
       />
-      
-      <View style={styles.content}>
-
-        {/* Title Section */}
-        <View style={styles.titleSection}>
-          <Text style={styles.mainTitle}>Enter verification code</Text>
-          <Text style={styles.subtitle}>
-            We've sent a 6-digit code to your phone.
-          </Text>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <View style={[styles.content, { alignItems: 'center', paddingHorizontal: spacing(20), paddingTop: vscale(32) }]}>        
+          <View style={{ width: contentWidth }}>
+            <View style={[styles.titleSection, { marginBottom: vscale(36) }]}>
+              <Text style={[styles.mainTitle, { fontSize: ms(28), lineHeight: ms(36) }]}>Enter verification code</Text>
+              <Text style={[styles.subtitle, { fontSize: ms(16), lineHeight: ms(24) }]}>We've sent a 6-digit code to your phone.</Text>
+            </View>
+            <View style={[styles.otpContainer, { gap: spacing(10), marginBottom: vscale(48) }]}>
+              {otp.map((digit, index) => (
+                <TextInput
+                  key={index}
+                  ref={ref => otpInputs.current[index] = ref}
+                  style={[styles.otpInput, { 
+                    width: otpSize, 
+                    height: otpSize, 
+                    fontSize: otpFont, 
+                    borderRadius: 10, 
+                    borderWidth: scale(2),
+                    shadowOffset: { width: 0, height: vscale(2) },
+                    shadowRadius: scale(4),
+                    elevation: scale(2)
+                  }]}
+                  maxLength={1}
+                  keyboardType="number-pad"
+                  value={digit}
+                  onChangeText={(value) => handleOTPChange(value, index)}
+                  onFocus={() => {
+                    const ref = otpInputs.current[index];
+                    if (ref) {
+                      const length = digit ? digit.length : 0;
+                      ref.setNativeProps({ selection: { start: length, end: length } });
+                    }
+                  }}
+                  onSelectionChange={({ nativeEvent }) => {
+                    const { selection } = nativeEvent;
+                    if (digit && selection.start === 0 && selection.end === 0) {
+                      const ref = otpInputs.current[index];
+                      if (ref) {
+                        ref.setNativeProps({ selection: { start: 1, end: 1 } });
+                      }
+                    }
+                  }}
+                  onKeyPress={({ nativeEvent }) => {
+                    if (nativeEvent.key === 'Backspace') {
+                      handleBackspace(index);
+                    }
+                  }}
+                  placeholder=""
+                  placeholderTextColor="#E8EAED"
+                />
+              ))}
+            </View>
+            <View style={styles.resendSection}>
+              <Text style={[styles.resendLabel, { fontSize: ms(14), marginBottom: vscale(12) }]}>Didn't receive the code?</Text>
+              <TouchableOpacity 
+                onPress={handleResendOTP}
+                disabled={!canResend || isResending}
+                style={[
+                  styles.resendButtonContainer,
+                  (!canResend || isResending) && styles.resendButtonDisabled,
+                  { paddingHorizontal: spacing(24), paddingVertical: vscale(10), borderRadius: scale(24), marginBottom: vscale(8), borderWidth: scale(2) }
+                ]}
+              >
+                <Text style={[styles.resendButton, { fontSize: ms(16) }]}>
+                  {isResending ? 'Resending...' : 'Resend OTP'}
+                </Text>
+              </TouchableOpacity>
+              {!canResend && (
+                <Text style={[styles.timerText, { fontSize: ms(14) }]}>Resend available in {timer}s</Text>
+              )}
+            </View>
+          </View>
         </View>
-
-        {/* OTP Input Fields */}
-        <View style={styles.otpContainer}>
-          {otp.map((digit, index) => (
-            <TextInput
-              key={index}
-              ref={ref => otpInputs.current[index] = ref}
-              style={styles.otpInput}
-              maxLength={1}
-              keyboardType="number-pad"
-              value={digit}
-              onChangeText={(value) => handleOTPChange(value, index)}
-              onKeyPress={({ nativeEvent }) => {
-                if (nativeEvent.key === 'Backspace') {
-                  handleBackspace(index);
-                }
-              }}
-              placeholder=""
-              placeholderTextColor="#E8EAED"
-            />
-          ))}
-        </View>
-
-        {/* Resend Section */}
-        <View style={styles.resendSection}>
-          <Text style={styles.resendLabel}>Didn't receive the code?</Text>
-          
-          <TouchableOpacity 
-            onPress={handleResendOTP}
-            disabled={!canResend}
-            style={[
-              styles.resendButtonContainer,
-              !canResend && styles.resendButtonDisabled
-            ]}
-          >
-            <Text style={styles.resendButton}>
-              Resend OTP
-            </Text>
-          </TouchableOpacity>
-
-          {!canResend && (
-            <Text style={styles.timerText}>Resend available in {timer}s</Text>
-          )}
-        </View>
-      </View>
-
-      {/* Verify Button */}
-      <View style={styles.footer}>
+      </ScrollView>
+      <View style={[styles.footer, { paddingHorizontal: spacing(20), paddingVertical: vscale(16), paddingBottom: vscale(24), backgroundColor: '#FFFFFF' }]}>
         <Button 
           title="Verify" 
           onPress={handleVerify}
+          loading={isVerifying}
+          disabled={!otpFilled || isVerifying || isResending}
           fullWidth
         />
       </View>
@@ -142,32 +207,24 @@ const styles = StyleSheet.create({
   
   content: {
     flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 32,
     justifyContent: 'flex-start',
   },
   
   // ===== TITLE SECTION =====
   titleSection: {
-    marginBottom: 36,
     alignItems: 'center',
   },
 
   mainTitle: {
-    fontSize: 28,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 12,
-    lineHeight: 36,
   },
 
   subtitle: {
-    fontSize: 16,
     fontWeight: '400',
     color: '#666666',
     textAlign: 'center',
-    lineHeight: 24,
   },
 
   // ===== OTP INPUT =====
@@ -175,17 +232,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 48,
   },
 
   otpInput: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
-    borderWidth: 2,
     borderColor: '#E8EAED',
-    fontSize: 22,
     fontWeight: '600',
     textAlign: 'center',
     color: '#2C3E50',
@@ -198,19 +248,12 @@ const styles = StyleSheet.create({
   },
 
   resendLabel: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#999999',
-    marginBottom: 12,
   },
 
   resendButtonContainer: {
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    borderWidth: 2,
     borderColor: '#E8EAED',
-    borderRadius: 24,
-    marginBottom: 8,
   },
 
   resendButtonDisabled: {
@@ -219,14 +262,12 @@ const styles = StyleSheet.create({
   },
 
   resendButton: {
-    fontSize: 16,
     fontWeight: '600',
     color: '#2C3E50',
     textAlign: 'center',
   },
 
   timerText: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#999999',
     fontStyle: 'italic',
@@ -234,10 +275,6 @@ const styles = StyleSheet.create({
 
   // ===== FOOTER BUTTON =====
   footer: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    paddingBottom: 24,
-    backgroundColor: '#FFFFFF',
   },
 
   buttonStyle: {

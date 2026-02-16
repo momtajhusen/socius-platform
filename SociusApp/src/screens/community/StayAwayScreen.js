@@ -1,50 +1,84 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 
+import { useResponsive } from '../../utils/responsive';
+
 const StayAwayScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
+
   const handleBackHome = () => navigation.navigate('Home');
-  const handleSetNotAvailable = () => navigation.navigate('Availability');
 
   return (
     <SafeAreaView style={styles.container}>
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: spacing(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.statusCard}>
-          <View style={styles.statusIcon}>
-            <Icon name="hand-back-left" size={34} color="#8B6F47" />
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, {
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(40),
+          paddingBottom: vscale(60),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth, alignItems: 'center' }}>
+          <View style={[styles.statusCard, { 
+            borderRadius: scale(16),
+            padding: spacing(24),
+            marginBottom: vscale(30),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(3)
+          }]}>
+            <View style={[styles.statusIcon, { width: scale(64), height: scale(64), borderRadius: scale(32), marginBottom: vscale(16) }]}>
+              <Icon name="hand-right" size={scale(32)} color="#FF9500" />
+            </View>
+            <Text style={[styles.statusTitle, { fontSize: ms(20), marginBottom: vscale(8) }]}>Please Stay Away</Text>
+            <Text style={[styles.statusSubtitle, { fontSize: ms(14) }]}>Authorities or specialists are handling this.</Text>
           </View>
-          <Text style={styles.statusTitle}>You’ve Stepped Away</Text>
-          <Text style={styles.statusSubtitle}>No action was required from you.</Text>
-        </View>
 
-        <View style={styles.centerTextBlock}>
-          <Text style={styles.centerLine}>It’s okay to decline.</Text>
-          <Text style={styles.centerLine}>Availability is always optional.</Text>
-          <Text style={styles.centerLine}>There are no penalties or expectations.</Text>
-        </View>
+          <View style={[styles.guidanceCard, { 
+            borderRadius: scale(16),
+            padding: spacing(20),
+            marginBottom: vscale(40),
+            borderWidth: scale(1)
+          }]}>
+            <Text style={[styles.guidanceTitle, { fontSize: ms(16), marginBottom: vscale(12) }]}>What you should do:</Text>
+            <View style={[styles.guidanceRow, { marginBottom: vscale(12) }]}>
+              <View style={[styles.dot, { width: scale(6), height: scale(6), borderRadius: scale(3), marginRight: spacing(10), marginTop: vscale(6) }]} />
+              <Text style={[styles.guidanceText, { fontSize: ms(14) }]}>Do not approach the location shown on the map.</Text>
+            </View>
+            <View style={[styles.guidanceRow, { marginBottom: vscale(12) }]}>
+              <View style={[styles.dot, { width: scale(6), height: scale(6), borderRadius: scale(3), marginRight: spacing(10), marginTop: vscale(6) }]} />
+              <Text style={[styles.guidanceText, { fontSize: ms(14) }]}>Keep the area clear for emergency responders.</Text>
+            </View>
+            <View style={styles.guidanceRow}>
+              <View style={[styles.dot, { width: scale(6), height: scale(6), borderRadius: scale(3), marginRight: spacing(10), marginTop: vscale(6) }]} />
+              <Text style={[styles.guidanceText, { fontSize: ms(14) }]}>Wait for further updates if you are nearby.</Text>
+            </View>
+          </View>
 
-        <View style={styles.infoCard}>
-          <Text style={styles.infoCardLine}>The awareness remains visible to others nearby.</Text>
-          <Text style={styles.infoCardLine}>You are not recorded as a responder.</Text>
-        </View>
-
-        <Button title="Return to Home" onPress={handleBackHome} variant="gradient" size="large" fullWidth />
-        <Button title="Set Not Available" onPress={handleSetNotAvailable} variant="white" size="large" fullWidth />
-
-        <View style={styles.footerNote}>
-          <Text style={styles.footerNoteText}>Socius does not assign responsibility.</Text>
-          <Text style={styles.footerNoteText}>Your choice to step away is respected.</Text>
+          <TouchableOpacity 
+            style={[styles.primaryButton, { 
+              height: vscale(56),
+              borderRadius: scale(12)
+            }]} 
+            onPress={handleBackHome}
+          >
+            <Text style={[styles.primaryButtonText, { fontSize: ms(16) }]}>Back to Home</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -58,85 +92,61 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    alignItems: 'stretch',
   },
   statusCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    paddingHorizontal: 20,
-    paddingVertical: 18,
-    marginBottom: 16,
+    backgroundColor: '#FFF9F2',
+    borderColor: '#FFE5CC',
     alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    width: '100%',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
   },
   statusIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#F1EEE8',
-    alignItems: 'center',
+    backgroundColor: '#FFE5CC',
     justifyContent: 'center',
-    marginBottom: 10,
+    alignItems: 'center',
   },
   statusTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#2C3E50',
+    fontFamily: 'Inter-Bold',
+    color: '#FF9500',
     textAlign: 'center',
-    marginBottom: 6,
   },
   statusSubtitle: {
-    fontSize: 14,
-    color: '#666666',
+    fontFamily: 'Inter-Regular',
+    color: '#6C757D',
     textAlign: 'center',
   },
-  centerTextBlock: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  centerLine: {
-    fontSize: 14,
-    color: '#2C3E50',
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  infoCard: {
+  guidanceCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 16,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    borderColor: '#F1F3F5',
+    width: '100%',
   },
-  infoCardLine: {
-    fontSize: 14,
-    color: '#2C3E50',
+  guidanceTitle: {
+    fontFamily: 'Inter-SemiBold',
+    color: '#495057',
+  },
+  guidanceRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  dot: {
+    backgroundColor: '#ADB5BD',
+  },
+  guidanceText: {
+    fontFamily: 'Inter-Regular',
+    color: '#495057',
+    flex: 1,
     lineHeight: 20,
-    textAlign: 'center',
   },
-  footerNote: {
+  primaryButton: {
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
+    width: '100%',
   },
-  footerNoteText: {
-    fontSize: 12,
-    color: '#999999',
-    textAlign: 'center',
+  primaryButtonText: {
+    fontFamily: 'Inter-Bold',
+    color: '#FFFFFF',
   },
 });
 

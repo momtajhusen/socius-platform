@@ -1,10 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
+import { useResponsive } from '../../utils/responsive';
 
 const PeopleAwareScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const handleOpenDetails = () => navigation.navigate('ReviewRequest');
   const handleStayAway = () => navigation.navigate('StayAway');
 
@@ -19,41 +22,87 @@ const PeopleAwareScreen = ({ navigation }) => {
         }
         style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>Who might be there</Text>
-        <Text style={styles.subtitle}>Nearby people aware of your request.</Text>
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, { 
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(20),
+          paddingBottom: vscale(60),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth }}>
+          <Text style={[styles.title, { fontSize: ms(22), marginBottom: vscale(6) }]}>Who might be there</Text>
+          <Text style={[styles.subtitle, { fontSize: ms(14), marginBottom: vscale(16) }]}>Nearby people aware of your request.</Text>
 
-        <View style={styles.profileRow}>
-          <View style={styles.avatar}>
-            <Icon name="account" size={26} color="#DC5C69" />
+          <View style={[styles.profileRow, { 
+            borderRadius: scale(16),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(14),
+            paddingVertical: vscale(12),
+            marginBottom: vscale(12),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <View style={[styles.avatar, { 
+              width: scale(44),
+              height: scale(44),
+              borderRadius: scale(22),
+              marginRight: spacing(12)
+            }]}>
+              <Icon name="account" size={scale(26)} color="#DC5C69" />
+            </View>
+            <View style={styles.profileInfo}>
+              <Text style={[styles.profileName, { fontSize: ms(16) }]}>Ravi</Text>
+              <Text style={[styles.profileMeta, { fontSize: ms(13) }]}>Available nearby</Text>
+            </View>
+            <Icon name="check-circle" size={scale(20)} color="#5A6F7D" />
           </View>
-          <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>Ravi</Text>
-            <Text style={styles.profileMeta}>Available nearby</Text>
+
+          <View style={[styles.profileRow, { 
+            borderRadius: scale(16),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(14),
+            paddingVertical: vscale(12),
+            marginBottom: vscale(12),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <View style={[styles.avatar, { 
+              backgroundColor: '#F1EEE8',
+              width: scale(44),
+              height: scale(44),
+              borderRadius: scale(22),
+              marginRight: spacing(12)
+            }]}>
+              <Icon name="account" size={scale(26)} color="#8B6F47" />
+            </View>
+            <View style={styles.profileInfo}>
+              <Text style={[styles.profileName, { fontSize: ms(16) }]}>Tejal</Text>
+              <Text style={[styles.profileMeta, { fontSize: ms(13) }]}>May choose to be nearby</Text>
+            </View>
+            <Icon name="clock-outline" size={scale(20)} color="#999999" />
           </View>
-          <Icon name="check-circle" size={20} color="#5A6F7D" />
+
+          <View style={[styles.infoBox, { 
+            gap: spacing(10),
+            borderRadius: scale(16),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(16),
+            paddingVertical: vscale(14),
+            marginBottom: vscale(16)
+          }]}>
+            <Icon name="information" size={scale(20)} color="#999999" />
+            <Text style={[styles.infoText, { fontSize: ms(14), lineHeight: vscale(22) }]}>
+              This is not public. People decide privately whether to be nearby.
+            </Text>
+          </View>
+
+          <Button title="Open Details" onPress={handleOpenDetails} fullWidth />
+          <Button title="Stay Away" onPress={handleStayAway} variant="white" fullWidth />
         </View>
-
-        <View style={styles.profileRow}>
-          <View style={[styles.avatar, { backgroundColor: '#F1EEE8' }]}>
-            <Icon name="account" size={26} color="#8B6F47" />
-          </View>
-          <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>Tejal</Text>
-            <Text style={styles.profileMeta}>May choose to be nearby</Text>
-          </View>
-          <Icon name="clock-outline" size={20} color="#999999" />
-        </View>
-
-        <View style={styles.infoBox}>
-          <Icon name="information" size={20} color="#999999" />
-          <Text style={styles.infoText}>
-            This is not public. People decide privately whether to be nearby.
-          </Text>
-        </View>
-
-        <Button title="Open Details" onPress={handleOpenDetails} fullWidth />
-        <Button title="Stay Away" onPress={handleStayAway} variant="white" fullWidth />
       </ScrollView>
     </SafeAreaView>
   );
@@ -66,78 +115,48 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    alignItems: 'stretch',
   },
   title: {
-    fontSize: 22,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 14,
     color: '#666666',
     textAlign: 'center',
-    marginBottom: 16,
   },
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
     borderColor: '#E8EAED',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 12,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
     backgroundColor: '#EEF3F6',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
   },
   profileInfo: {
     flex: 1,
   },
   profileName: {
-    fontSize: 16,
     fontWeight: '700',
     color: '#2C3E50',
   },
   profileMeta: {
-    fontSize: 13,
     color: '#666666',
   },
   infoBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
     backgroundColor: '#F9F9F9',
-    borderRadius: 16,
-    borderWidth: 1,
     borderColor: '#E8EAED',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 16,
   },
   infoText: {
     flex: 1,
-    fontSize: 14,
     color: '#2C3E50',
-    lineHeight: 22,
   },
 });
 

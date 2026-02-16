@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import Table from '../components/common/Table';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAlert } from '../hooks/useAlert';
 import Card from '../components/common/Card';
@@ -20,6 +21,9 @@ const ReportsSafetyFlagsPage = () => {
   const { confirm, toast } = useAlert();
   const [selectedReportId, setSelectedReportId] = useState('R1018');
   const [processingAction, setProcessingAction] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
   
   // Mock Data for Reports List
   const reports = [
@@ -29,6 +33,36 @@ const ReportsSafetyFlagsPage = () => {
     { id: 'R0997', source: 'User', type: 'Misuse', severity: 'Medium', submitted: '04/18/2024', status: 'In Review' },
     { id: 'R0982', source: 'Volunteer', type: 'False Reporting', severity: 'Low', submitted: '04/17/2024', status: 'Closed' },
   ];
+
+  const columns = [
+    { header: 'ID', accessor: 'id', className: 'font-bold text-gray-900 dark:text-white' },
+    { header: 'Source', accessor: 'source', className: 'text-gray-600 dark:text-gray-300' },
+    { header: 'Type', accessor: 'type', className: 'font-medium text-gray-900 dark:text-white' },
+    { 
+      header: 'Severity', 
+      accessor: 'severity',
+      render: (row) => (
+        <span className={row.severity === 'High' ? 'text-red-600 font-medium' : row.severity === 'Medium' ? 'text-red-600 font-medium' : 'text-gray-600'}>
+          {row.severity}
+        </span>
+      )
+    },
+    { header: 'Submitted', accessor: 'submitted', className: 'text-gray-600 dark:text-gray-400' },
+    { header: 'Status', accessor: 'status', className: 'text-gray-900 dark:text-white' }
+  ];
+
+  const filteredData = useMemo(() => {
+    return reports.filter(item => 
+      item.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.source.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [reports, searchTerm]);
+
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage]);
 
   // Mock Data for Selected Report Details
   const reportDetails = {
@@ -181,60 +215,29 @@ const ReportsSafetyFlagsPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         {/* Left Column: Reports List */}
-        <Card className="lg:col-span-5 flex flex-col h-full p-0">
-          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-xl">
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">Reports</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">ID</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Source</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Severity</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Submitted</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {reports.map((report, index) => (
-                  <motion.tr 
-                    key={report.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    onClick={() => setSelectedReportId(report.id)}
-                    className={`cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 ${selectedReportId === report.id ? 'bg-gray-50 dark:bg-gray-700' : ''}`}
-                  >
-                    <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">
-                      {report.id}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300">
-                      {report.source}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-white font-medium">
-                      {report.type}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm">
-                      <span className={report.severity === 'High' ? 'text-red-600 font-medium' : report.severity === 'Medium' ? 'text-red-600 font-medium' : 'text-gray-600'}>
-                        {report.severity}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
-                      {report.submitted}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      {report.status}
-                    </td>
-                  </motion.tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div className="lg:col-span-5 flex flex-col h-full">
+          <Table
+            title="Reports"
+            columns={columns}
+            data={paginatedData}
+            onSearch={(value) => {
+              setSearchTerm(value);
+              setCurrentPage(1);
+            }}
+            searchPlaceholder="Search reports..."
+            pagination={{
+              currentPage,
+              totalPages: Math.ceil(filteredData.length / itemsPerPage),
+              totalItems: filteredData.length,
+              itemsPerPage
+            }}
+            onPageChange={setCurrentPage}
+            onRowClick={(row) => setSelectedReportId(row.id)}
+            rowClassName={(row) => row.id === selectedReportId ? 'bg-gray-50 dark:bg-gray-700' : ''}
+          />
 
           {/* Admin Action Log Section at the bottom of left column in design, but structurally fits better here for responsive */}
-          <div className="mt-auto border-t border-gray-200 dark:border-gray-700">
+          <div className="mt-4 border-t border-gray-200 dark:border-gray-700 pt-4">
             <div className="px-4 py-2 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
               <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase">Admin Action Log</h4>
             </div>
@@ -244,7 +247,7 @@ const ReportsSafetyFlagsPage = () => {
               </p>
             </div>
           </div>
-        </Card>
+        </div>
 
         {/* Right Column: Report Details */}
         <div className="lg:col-span-7">

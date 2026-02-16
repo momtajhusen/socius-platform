@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Card from '../components/common/Card';
+import Table from '../components/common/Table';
 import Button from '../components/common/Button';
 import { 
   Filter, 
@@ -20,6 +21,10 @@ const AppealsPage = () => {
   const { confirm, toast } = useAlert();
   const [decision, setDecision] = useState('Reinstate account');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
+  
   const [selectedAppeal, setSelectedAppeal] = useState({
     id: 'APL-23107',
     accountType: 'User',
@@ -103,6 +108,19 @@ const AppealsPage = () => {
     }
   ];
 
+  const filteredData = useMemo(() => {
+    return appeals.filter(item => 
+      item.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.accountType.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [appeals, searchTerm]);
+
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage]);
+
   const handleSubmitDecision = async () => {
     let title = 'Submit Decision?';
     let text = "This action will be logged and notified to the user.";
@@ -153,6 +171,18 @@ const AppealsPage = () => {
     }
   };
 
+  const columns = [
+    { header: 'ID', accessor: 'id', className: 'font-medium text-gray-900 dark:text-white' },
+    { header: 'Type', accessor: 'accountType' },
+    { header: 'Reason', accessor: 'reason' },
+    { 
+      header: 'Status', 
+      accessor: 'status',
+      render: (row) => getStatusBadge(row.status)
+    },
+    { header: 'Submitted', accessor: 'submitted', className: 'text-right' }
+  ];
+
   return (
     <motion.div 
       initial={{ opacity: 0 }}
@@ -179,96 +209,56 @@ const AppealsPage = () => {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="lg:col-span-3 h-full"
+          className="lg:col-span-3 h-full flex flex-col"
         >
-        <Card className="flex flex-col overflow-hidden h-[500px] lg:h-full p-0">
-          {/* Toolbar */}
-          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-800">
-            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-              <span className="font-medium">Sort:</span>
-              <button className="text-socius-red font-medium hover:underline">Newest First</button>
-              <span className="text-gray-300">|</span>
-              <button className="hover:text-gray-900 dark:hover:text-white">Oldest First</button>
-            </div>
+          <Table
+            title="Appeals List"
+            columns={columns}
+            data={paginatedData}
+            onSearch={(value) => {
+              setSearchTerm(value);
+              setCurrentPage(1);
+            }}
+            searchPlaceholder="Search appeals..."
+            pagination={{
+              currentPage,
+              totalPages: Math.ceil(filteredData.length / itemsPerPage),
+              totalItems: filteredData.length,
+              itemsPerPage
+            }}
+            onPageChange={setCurrentPage}
+            onRowClick={(row) => setSelectedAppeal(row)}
+            rowClassName={(row) => selectedAppeal?.id === row.id ? 'bg-blue-50 dark:bg-blue-900/10 border-l-4 border-blue-500' : ''}
+            actions={
+              <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 ml-2">
+                <span className="font-medium hidden sm:inline">Sort:</span>
+                <select className="bg-transparent border-none text-sm focus:ring-0 cursor-pointer">
+                  <option>Newest First</option>
+                  <option>Oldest First</option>
+                </select>
+              </div>
+            }
+          />
+          
+          {/* Outcome Notice - Pinned below table */}
+          <div className="mt-4 p-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+            <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Outcome Notice</h3>
+            <p className="text-sm text-gray-800 dark:text-gray-200 mb-4">Your account has been reinstated after review.</p>
+            <ul className="space-y-2 text-xs text-gray-500 dark:text-gray-400">
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                Appeal Submitted - Feb 14, 2024
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                Review Started - Feb 15, 2024
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                Decision Made - Feb 16, 2024
+              </li>
+            </ul>
           </div>
-
-          {/* Table Header - Hidden on Mobile */}
-          <div className="hidden md:grid grid-cols-12 gap-4 px-4 py-2 bg-gray-50 dark:bg-gray-700/50 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
-            <div className="col-span-3">Appeal ID</div>
-            <div className="col-span-2">Account Type</div>
-            <div className="col-span-3">Reason</div>
-            <div className="col-span-2">Status</div>
-            <div className="col-span-2 text-right">Submitted</div>
-          </div>
-
-          {/* List Items */}
-          <div className="flex-1 overflow-y-auto">
-            {appeals.map((appeal, index) => (
-              <motion.div 
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 + index * 0.05 }}
-                whileHover={{ backgroundColor: "rgba(59, 130, 246, 0.05)" }}
-                key={appeal.id}
-                onClick={() => setSelectedAppeal(appeal)}
-                className={`flex flex-col gap-2 p-4 md:grid md:grid-cols-12 md:gap-4 md:px-4 md:py-4 text-sm border-b border-gray-100 dark:border-gray-700 cursor-pointer transition-colors ${
-                  selectedAppeal?.id === appeal.id 
-                    ? 'bg-gray-50 dark:bg-blue-900/10' 
-                    : 'bg-white dark:bg-gray-800'
-                }`}
-              >
-                {/* Mobile Top Row: ID & Status */}
-                <div className="flex justify-between items-center md:contents">
-                   <div className="font-medium text-gray-900 dark:text-white md:col-span-3">{appeal.id}</div>
-                   <div className="md:hidden">{getStatusBadge(appeal.status)}</div>
-                </div>
-
-                {/* Account Type */}
-                <div className="text-xs text-gray-500 md:text-sm md:text-gray-600 dark:text-gray-400 dark:md:text-gray-300 md:col-span-2">
-                  <span className="md:hidden font-medium mr-1">Type:</span>
-                  {appeal.accountType}
-                </div>
-
-                {/* Reason */}
-                <div className="text-sm text-gray-800 dark:text-gray-200 md:text-gray-600 dark:md:text-gray-300 md:col-span-3">
-                  <span className="md:hidden text-xs text-gray-400 block mb-1">Reason:</span>
-                  {appeal.reason}
-                </div>
-
-                {/* Status (Desktop) */}
-                <div className="hidden md:block md:col-span-2">{getStatusBadge(appeal.status)}</div>
-
-                {/* Date */}
-                <div className="text-xs text-gray-400 md:text-sm md:text-gray-500 md:col-span-2 md:text-right flex justify-between items-center md:block">
-                  <span className="md:hidden">Submitted: {appeal.submitted}</span>
-                  <span className="hidden md:inline">{appeal.submitted}</span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Outcome Notice - Pinned to bottom of Left Panel */}
-          <div className="border-t border-gray-200 dark:border-gray-700">
-             <div className="p-4 bg-white dark:bg-gray-800">
-                <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Outcome Notice</h3>
-                <p className="text-sm text-gray-800 dark:text-gray-200 mb-4">Your account has been reinstated after review.</p>
-                <ul className="space-y-2 text-xs text-gray-500 dark:text-gray-400">
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
-                    Appeal Submitted - Feb 14, 2024
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
-                    Review Started - Feb 15, 2024
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Decision Made - Feb 16, 2024
-                  </li>
-                </ul>
-             </div>
-          </div>
-        </Card>
         </motion.div>
 
         {/* Right Panel: Details */}

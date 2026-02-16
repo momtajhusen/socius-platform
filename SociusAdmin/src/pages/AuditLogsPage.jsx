@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Calendar, 
@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
+import Table from '../components/common/Table';
 import { useAlert } from '../hooks/useAlert';
 
 const AuditLogsPage = () => {
@@ -84,6 +85,46 @@ const AuditLogsPage = () => {
   ];
 
   const [isExporting, setIsExporting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const itemsPerPage = 5;
+
+  const logColumns = [
+    { header: 'Timestamp', accessor: 'timestamp' },
+    { header: 'Log Type', accessor: 'logType', className: 'font-medium text-gray-900 dark:text-white' },
+    { header: 'Entity', accessor: 'entity' },
+    { header: 'Action Summary', accessor: 'actionSummary', className: 'text-gray-900 dark:text-white' },
+    { header: 'Reference ID', accessor: 'referenceId', className: 'font-mono' },
+  ];
+
+  const exportColumns = [
+    { header: 'Export Date', accessor: 'date' },
+    { header: 'Requested By', accessor: 'requestedBy' },
+    { header: 'Legal Basis', accessor: 'legalBasis' },
+    { header: 'Scope', accessor: 'scope' },
+    { header: 'Status', accessor: 'status', render: (row) => (
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+        row.status === 'Generated' ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200' :
+        'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200'
+      }`}>
+        {row.status}
+      </span>
+    )},
+  ];
+
+  const filteredLogs = useMemo(() => {
+    return logs.filter(log => 
+      log.actionSummary.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.logType.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.referenceId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.entity.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [logs, searchTerm]);
+
+  const paginatedLogs = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredLogs.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredLogs, currentPage]);
 
   const handleGenerateExport = async () => {
     if (!isComplianceChecked) {
@@ -186,46 +227,28 @@ const AuditLogsPage = () => {
           transition={{ delay: 0.3 }}
           className="lg:col-span-2 overflow-hidden flex flex-col"
         >
-        <Card className="h-full overflow-hidden flex flex-col p-0">
-          <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Audit Log Records</h3>
-          </div>
-          <div className="overflow-x-auto flex-1">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-800">
-                <tr>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Timestamp</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Log Type</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Entity</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Action Summary</th>
-                  <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Reference ID</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {logs.map((log, index) => (
-                  <motion.tr 
-                    key={log.id} 
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 + index * 0.05 }}
-                    onClick={() => setSelectedLog({
-                      ...log,
-                      category: log.logType,
-                      summary: log.actionSummary
-                    })}
-                    className={`cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${selectedLog?.id === log.id ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}
-                  >
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{log.timestamp}</td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">{log.logType}</td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{log.entity}</td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-white">{log.actionSummary}</td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-mono">{log.referenceId}</td>
-                  </motion.tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+          <Table 
+            title="Audit Log Records"
+            columns={logColumns}
+            data={paginatedLogs}
+            onSearch={(value) => {
+              setSearchTerm(value);
+              setCurrentPage(1);
+            }}
+            searchPlaceholder="Search logs..."
+            pagination={{
+              currentPage,
+              totalPages: Math.ceil(filteredLogs.length / itemsPerPage),
+              totalItems: filteredLogs.length,
+              itemsPerPage
+            }}
+            onPageChange={setCurrentPage}
+            onRowClick={(log) => setSelectedLog({
+              ...log,
+              category: log.logType,
+              summary: log.actionSummary
+            })}
+          />
         </motion.div>
 
         {/* Log Details Panel */}
@@ -423,47 +446,11 @@ const AuditLogsPage = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
       >
-      <Card className="overflow-hidden p-0">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Export History</h3>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead className="bg-gray-50 dark:bg-gray-800">
-              <tr>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Export Date</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Requested By</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Legal Basis</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Scope</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {exportHistory.map((item, index) => (
-                <motion.tr 
-                  key={index}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1 + index * 0.05 }}
-                >
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{item.date}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{item.requestedBy}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{item.legalBasis}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-500 dark:text-gray-400">{item.scope}</td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      item.status === 'Generated' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 
-                      'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
-                    }`}>
-                      {item.status}
-                    </span>
-                  </td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+        <Table
+          title="Export History"
+          columns={exportColumns}
+          data={exportHistory}
+        />
       </motion.div>
 
       {/* Warning Footer */}

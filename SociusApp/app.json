@@ -5,11 +5,35 @@
     "version": "1.0.0",
     "newArchEnabled": true,
     "orientation": "portrait",
+    "icon": "./src/assets/icons/icon-03.png",
+    "splash": {
+      "image": "./src/assets/icons/splash.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#FFFFFF"
+    },
     "android": {
-      "package": "com.mumtaz666raza2.Socius"
+      "package": "com.mumtaz666raza2.Socius",
+      "adaptiveIcon": {
+        "foregroundImage": "./src/assets/icons/icon-03.png",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "androidStatusBar": {
+      "backgroundColor": "#FFFFFF",
+      "barStyle": "dark-content",
+      "translucent": true
     },
     "ios": {
       "bundleIdentifier": "com.mumtaz666raza2.Socius"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "cf150863-4fd3-40ea-acda-319b5a4ec2b9"
+      }
+    },
+    "runtimeVersion": "1.0.0",
+    "updates": {
+      "url": "https://u.expo.dev/cf150863-4fd3-40ea-acda-319b5a4ec2b9"
     }
   }
 }

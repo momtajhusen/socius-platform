@@ -1,10 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
+import { useResponsive } from '../../utils/responsive';
 
 const VerificationNeedsAttentionScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale, isTablet } = useResponsive();
   const reasons = [
     'Image unclear or cropped',
     'Document not fully visible',
@@ -27,10 +30,6 @@ const VerificationNeedsAttentionScreen = ({ navigation }) => {
     navigation.navigate('SupportChat');
   };
 
-  const handleSaveExit = () => {
-    navigation.navigate('Home');
-  };
-
   const handleContinue = () => {
     navigation.navigate('RequestReview');
   };
@@ -40,71 +39,85 @@ const VerificationNeedsAttentionScreen = ({ navigation }) => {
       <Header 
         title="" 
         onBackPress={() => navigation.goBack()}
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(16), paddingTop: vscale(16), paddingBottom: vscale(40) }]}
         showsVerticalScrollIndicator={false}
       >
+        <View style={{ width: contentWidth }}>
+          {/* Title */}
+          <Text style={[styles.mainTitle, { fontSize: ms(24), marginBottom: vscale(16), lineHeight: ms(32) }]}>Verification Needs Attention</Text>
 
-        {/* Title */}
-        <Text style={styles.mainTitle}>Verification Needs Attention</Text>
+          {/* Error Card */}
+          <View style={[styles.errorCard, { 
+            paddingHorizontal: spacing(16), 
+            paddingVertical: vscale(18), 
+            borderRadius: scale(20), 
+            marginBottom: vscale(24),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            elevation: scale(3)
+          }]}>
+            <Text style={[styles.errorTitle, { fontSize: ms(15), fontWeight: '700', marginBottom: vscale(8), lineHeight: ms(22) }]}>
+              We couldn't complete verification with the information provided.
+            </Text>
+            <Text style={[styles.errorSubtitle, { fontSize: ms(13), lineHeight: ms(20) }]}>
+              This can happen for a few common reasons.
+            </Text>
+          </View>
 
-        {/* Error Card */}
-        <View style={styles.errorCard}>
-          <Text style={styles.errorTitle}>
-            We couldn't complete verification with the information provided.
-          </Text>
-          <Text style={styles.errorSubtitle}>
-            This can happen for a few common reasons.
-          </Text>
+          {/* Reasons List */}
+          <View style={[styles.reasonsContainer, { marginBottom: vscale(24) }]}>
+            {reasons.map((reason, index) => (
+              <View key={index} style={[styles.reasonRow, { flexDirection: 'row', alignItems: 'center', marginBottom: vscale(12), gap: spacing(10) }]}>
+                <Icon name="check" size={scale(18)} color="#666666" />
+                <Text style={[styles.reasonText, { fontSize: ms(13), color: '#4A5568' }]}>{reason}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* How to Fix Section */}
+          <Text style={[styles.howToFixTitle, { fontSize: ms(16), fontWeight: '700', marginBottom: vscale(16), color: '#2C3E50' }]}>How to fix this</Text>
+
+          <View style={[styles.solutionsContainer, { marginBottom: vscale(32) }]}>
+            {solutions.map((solution, index) => (
+              <View key={index} style={[styles.solutionRow, { flexDirection: 'row', alignItems: 'flex-start', marginBottom: vscale(12), gap: spacing(10) }]}>
+                <View style={[styles.bulletPoint, { width: scale(6), height: scale(6), borderRadius: scale(3), backgroundColor: '#DC5C69', marginTop: scale(8) }]} />
+                <Text style={[styles.solutionText, { fontSize: ms(13), color: '#4A5568', lineHeight: ms(20), flex: 1 }]}>{solution}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Retry Button */}
+          <View style={{ marginBottom: vscale(12) }}>
+            <Button
+              title="Retry Verification"
+              onPress={handleRetryVerification}
+              variant="gradient"
+              fullWidth
+            />
+          </View>
+
+          {/* Contact Support Button */}
+          <View style={{ marginBottom: vscale(12) }}>
+            <Button
+              title="Contact Support"
+              onPress={handleContactSupport}
+              variant="white"
+              fullWidth
+            />
+          </View>
+
+          {/* Request Human Review Button */}
+          <Button
+            title="Request Human Review"
+            onPress={handleContinue}
+            variant="white"
+            fullWidth
+          />
         </View>
-
-        {/* Reasons List */}
-        <View style={styles.reasonsContainer}>
-          {reasons.map((reason, index) => (
-            <View key={index} style={styles.reasonRow}>
-              <Icon name="check" size={18} color="#666666" />
-              <Text style={styles.reasonText}>{reason}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* How to Fix Section */}
-        <Text style={styles.howToFixTitle}>How to fix this</Text>
-
-        <View style={styles.solutionsContainer}>
-          {solutions.map((solution, index) => (
-            <View key={index} style={styles.solutionRow}>
-              <View style={styles.bulletPoint} />
-              <Text style={styles.solutionText}>{solution}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Retry Button */}
-        <Button
-          title="Retry Verification"
-          onPress={handleRetryVerification}
-          variant="gradient"
-          fullWidth
-        />
-
-        {/* Contact Support Button */}
-        <Button
-          title="Contact Support"
-          onPress={handleContactSupport}
-          variant="white"
-          fullWidth
-        />
-
-        {/* Save & Exit */}
-        <Button
-          title="Save & Exit"
-          onPress={handleSaveExit}
-          variant="link"
-        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -118,184 +131,79 @@ const styles = StyleSheet.create({
   
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 30,
-  },
-
-  // ===== LOGO SECTION =====
-  logoSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    marginBottom: 28,
-  },
-
-  logoIconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: '#DC5C69',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 8,
-  },
-
-  logoText: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#2C3E50',
   },
 
   // ===== MAIN TITLE =====
   mainTitle: {
-    fontSize: 24,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'left',
-    marginBottom: 16,
-    lineHeight: 32,
   },
 
   // ===== ERROR CARD =====
   errorCard: {
     backgroundColor: '#F8F9FA',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 18,
-    marginBottom: 24,
-    borderWidth: 1,
     borderColor: '#E8EAED',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
   },
 
   errorTitle: {
-    fontSize: 15,
     fontWeight: '500',
     color: '#2C3E50',
-    lineHeight: 22,
-    marginBottom: 8,
   },
 
   errorSubtitle: {
-    fontSize: 13,
     fontWeight: '400',
     color: '#888888',
-    lineHeight: 20,
   },
 
   // ===== REASONS CONTAINER =====
   reasonsContainer: {
-    marginBottom: 24,
   },
 
   reasonRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
   },
 
   reasonText: {
-    fontSize: 15,
     fontWeight: '400',
     color: '#2C3E50',
-    marginLeft: 12,
-    lineHeight: 22,
     flex: 1,
   },
 
   // ===== HOW TO FIX SECTION =====
   howToFixTitle: {
-    fontSize: 16,
     fontWeight: '600',
     color: '#2C3E50',
-    marginBottom: 14,
   },
 
   solutionsContainer: {
-    marginBottom: 28,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
   },
 
   solutionRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 14,
   },
 
   bulletPoint: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
     backgroundColor: '#2C3E50',
-    marginRight: 12,
-    marginTop: 8,
   },
 
   solutionText: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#555555',
-    lineHeight: 20,
     flex: 1,
   },
 
   // ===== BUTTONS =====
-  retryButton: {
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 26,
-    backgroundColor: '#DC5C69',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-    shadowColor: '#DC5C69',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-
-  retryButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-
-  supportButton: {
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 26,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#E8EAED',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-
-  supportButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2C3E50',
-  },
-
   saveExitButton: {
-    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   saveExitText: {
-    fontSize: 15,
     fontWeight: '600',
     color: '#2C3E50',
     textDecorationLine: 'underline',

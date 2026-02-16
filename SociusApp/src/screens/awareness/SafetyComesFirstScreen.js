@@ -4,93 +4,123 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useResponsive } from '../../utils/responsive';
 
 const SafetyComesFirstScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
       <Header 
-        title="Socius" 
+        title="" 
         onBackPress={() => navigation.goBack()}
-        style={styles.header}
-        titleStyle={styles.headerTitle}
+        style={[styles.header, { borderBottomWidth: 0 }]}
+        titleStyle={[styles.headerTitle, { fontSize: ms(20) }]}
       />
       
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.mainTitle}>Your Safety Comes First</Text>
-        
-        <Text style={styles.subtitle}>
-          You are choosing to be aware — not required to act.
-        </Text>
-
-        <View style={styles.guidelinesContainer}>
-          <View style={styles.guidelineItem}>
-            <View style={styles.guidelineLine} />
-            <Text style={styles.guidelineText}>Do not intervene or confront anyone.</Text>
-            <View style={styles.guidelineLine} />
-          </View>
+      <ScrollView 
+        contentContainerStyle={[styles.scrollContent, { 
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(10),
+          paddingBottom: vscale(40),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth, alignItems: 'center' }}>
+          <Text style={[styles.mainTitle, { fontSize: ms(24), marginBottom: vscale(16), marginTop: vscale(10) }]}>Your Safety Comes First</Text>
           
-          <View style={styles.guidelineItem}>
-            <Text style={styles.guidelineText}>Leave immediately if you feel unsafe.</Text>
-            <View style={styles.guidelineLine} />
+          <Text style={[styles.subtitle, { fontSize: ms(14), marginBottom: vscale(24) }]}>
+            You are choosing to be aware — not required to act.
+          </Text>
+
+          <View style={[styles.guidelinesContainer, { marginBottom: vscale(32) }]}>
+            <View style={styles.guidelineItem}>
+              <View style={[styles.guidelineLine, { height: scale(1), marginVertical: vscale(12) }]} />
+              <Text style={[styles.guidelineText, { fontSize: ms(15), paddingHorizontal: spacing(10) }]}>Do not intervene or confront anyone.</Text>
+              <View style={[styles.guidelineLine, { height: scale(1), marginVertical: vscale(12) }]} />
+            </View>
+            
+            <View style={styles.guidelineItem}>
+              <Text style={[styles.guidelineText, { fontSize: ms(15), paddingHorizontal: spacing(10) }]}>Leave immediately if you feel unsafe.</Text>
+              <View style={[styles.guidelineLine, { height: scale(1), marginVertical: vscale(12) }]} />
+            </View>
+            
+            <View style={styles.guidelineItem}>
+              <Text style={[styles.guidelineText, { fontSize: ms(15), paddingHorizontal: spacing(10) }]}>Contact authorities if the situation escalates.</Text>
+            </View>
           </View>
+
+          {/* Action Cards */}
+          <View style={[styles.cardsContainer, { gap: vscale(16), marginBottom: vscale(32) }]}>
+            <View style={[styles.card, { 
+              borderRadius: scale(16), 
+              padding: spacing(16), 
+              borderWidth: scale(1),
+              shadowRadius: scale(8),
+              elevation: scale(2)
+            }]}>
+              <View style={[styles.iconContainer, { width: scale(48), height: scale(48), marginRight: spacing(16) }]}>
+                <Icon name="eye-outline" size={scale(32)} color="#34495E" />
+              </View>
+              <View style={styles.cardContent}>
+                <Text style={[styles.cardTitle, { fontSize: ms(16), marginBottom: vscale(4) }]}>Observe Only</Text>
+                <Text style={[styles.cardDescription, { fontSize: ms(13) }]}>Stay aware, keep distance.</Text>
+              </View>
+            </View>
+
+            <View style={[styles.card, { 
+              borderRadius: scale(16), 
+              padding: spacing(16), 
+              borderWidth: scale(1),
+              shadowRadius: scale(8),
+              elevation: scale(2)
+            }]}>
+              <View style={[styles.iconContainer, { width: scale(48), height: scale(48), marginRight: spacing(16) }]}>
+                <Icon name="door-open" size={scale(32)} color="#5D6D7E" />
+              </View>
+              <View style={styles.cardContent}>
+                <Text style={[styles.cardTitle, { fontSize: ms(16), marginBottom: vscale(4) }]}>Leave Anytime</Text>
+                <Text style={[styles.cardDescription, { fontSize: ms(13) }]}>You can exit without explanation.</Text>
+              </View>
+            </View>
+
+            <View style={[styles.card, { 
+              borderRadius: scale(16), 
+              padding: spacing(16), 
+              borderWidth: scale(1),
+              shadowRadius: scale(8),
+              elevation: scale(2)
+            }]}>
+              <View style={[styles.iconContainer, { width: scale(48), height: scale(48), marginRight: spacing(16) }]}>
+                <Icon name="phone-in-talk" size={scale(32)} color="#5D6D7E" />
+              </View>
+              <View style={styles.cardContent}>
+                <Text style={[styles.cardTitle, { fontSize: ms(16), marginBottom: vscale(4) }]}>Call Authorities</Text>
+                <Text style={[styles.cardDescription, { fontSize: ms(13) }]}>If anything feels unsafe.</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.spacer} />
+
+          {/* Buttons */}
+          <Button 
+            title="Continue" 
+            onPress={() => navigation.navigate('NearbyMap')} // Assuming flow continues to map
+            variant="primary"
+            fullWidth
+            style={[styles.continueButton, { borderRadius: scale(30), marginBottom: vscale(12) }]}
+          />
           
-          <View style={styles.guidelineItem}>
-            <Text style={styles.guidelineText}>Contact authorities if the situation escalates.</Text>
-          </View>
+          <Button 
+            title="I'm Not Available" 
+            onPress={() => navigation.goBack()} 
+            variant="outline"
+            fullWidth
+            style={[styles.notAvailableButton, { marginBottom: vscale(12) }]}
+            textStyle={styles.notAvailableText}
+          />
         </View>
-
-        {/* Action Cards */}
-        <View style={styles.cardsContainer}>
-          <View style={styles.card}>
-            <View style={styles.iconContainer}>
-              <Icon name="eye-outline" size={32} color="#34495E" />
-            </View>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardTitle}>Observe Only</Text>
-              <Text style={styles.cardDescription}>Stay aware, keep distance.</Text>
-            </View>
-          </View>
-
-          <View style={styles.card}>
-            <View style={styles.iconContainer}>
-              <Icon name="door-open" size={32} color="#5D6D7E" />
-            </View>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardTitle}>Leave Anytime</Text>
-              <Text style={styles.cardDescription}>You can exit without explanation.</Text>
-            </View>
-          </View>
-
-          <View style={styles.card}>
-            <View style={styles.iconContainer}>
-              <Icon name="phone-in-talk" size={32} color="#5D6D7E" />
-            </View>
-            <View style={styles.cardContent}>
-              <Text style={styles.cardTitle}>Call Authorities</Text>
-              <Text style={styles.cardDescription}>If anything feels unsafe.</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.spacer} />
-
-        {/* Buttons */}
-        <Button 
-          title="Continue" 
-          onPress={() => navigation.navigate('NearbyMap')} // Assuming flow continues to map
-          variant="primary"
-          fullWidth
-          style={styles.continueButton}
-        />
-        
-        <Button 
-          title="I'm Not Available" 
-          onPress={() => navigation.goBack()} 
-          variant="outline"
-          fullWidth
-          style={styles.notAvailableButton}
-          textStyle={styles.notAvailableText}
-        />
       </ScrollView>
     </SafeAreaView>
   );

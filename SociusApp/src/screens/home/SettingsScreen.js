@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, Switch } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
+import { useResponsive } from '../../utils/responsive';
 
 const SettingsScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const [isAvailable, setIsAvailable] = useState(true);
 
   const sections = [
@@ -121,11 +124,61 @@ const SettingsScreen = ({ navigation }) => {
         }
       ],
       footer: 'Socius does not provide emergency response or enforcement services.'
+    },
+    {
+      id: 6,
+      title: 'Help & Support',
+      items: [
+        {
+          id: 'help',
+          label: 'Help & support',
+          subtitle: null,
+          type: 'nav',
+        }
+      ]
     }
   ];
 
   const handleNavigation = (itemId) => {
-    console.log('Navigate to:', itemId);
+    switch (itemId) {
+      case 'pause':
+        navigation.navigate('Availability');
+        break;
+      case 'privacy':
+        navigation.navigate('PrivacyPolicy');
+        break;
+      case 'usage':
+        navigation.navigate('YourDataAccount');
+        break;
+      case 'location':
+        navigation.navigate('DataPrivacy');
+        break;
+      case 'guidelines':
+        navigation.navigate('CommunityGuidelines');
+        break;
+      case 'conduct':
+        navigation.navigate('VolunteerCodeOfConduct');
+        break;
+      case 'notdo':
+        navigation.navigate('WhatSociusIsNot');
+        break;
+      case 'terms':
+      case 'consent':
+      case 'jurisdiction':
+        navigation.navigate('TermsOfUse');
+        break;
+      case 'profile':
+        navigation.navigate('ProfileInfo');
+        break;
+      case 'delete':
+        navigation.navigate('YourDataAccount');
+        break;
+      case 'help':
+        navigation.navigate('HelpSupport');
+        break;
+      default:
+        break;
+    }
   };
 
   return (
@@ -133,76 +186,79 @@ const SettingsScreen = ({ navigation }) => {
       <Header 
         title="Settings" 
         onBackPress={() => navigation.goBack()}
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
 
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing(16), paddingTop: vscale(16), paddingBottom: vscale(20) }]}
         showsVerticalScrollIndicator={false}
       >
-        {sections.map((section) => (
-          <View key={section.id} style={styles.sectionWrapper}>
-            {/* Section Title */}
-            <Text style={styles.sectionTitle}>{section.title}</Text>
+        <View style={{ width: contentWidth, alignSelf: 'center' }}>
+          {sections.map((section) => (
+            <View key={section.id} style={[styles.sectionWrapper, { marginBottom: vscale(12) }]}>
+              {/* Section Title */}
+              <Text style={[styles.sectionTitle, { fontSize: ms(15), marginBottom: vscale(7), marginLeft: spacing(4) }]}>{section.title}</Text>
 
-            {/* Section Card */}
-            <View style={styles.sectionCard}>
-              {section.items.map((item, index) => (
-                <View key={item.id} style={styles.itemWrapper}>
-                  {item.type === 'toggle' ? (
-                    // Toggle Item
-                    <View style={styles.toggleItem}>
-                      <View style={styles.itemLabelContainer}>
-                        <Text style={styles.itemLabel}>{item.label}</Text>
+              {/* Section Card */}
+              <View style={[styles.sectionCard, { borderRadius: scale(14), borderWidth: scale(1) }]}>
+                {section.items.map((item, index) => (
+                  <View key={item.id} style={styles.itemWrapper}>
+                    {item.type === 'toggle' ? (
+                      // Toggle Item
+                      <View style={[styles.toggleItem, { paddingHorizontal: spacing(16), paddingVertical: vscale(8) }]}>
+                        <View style={[styles.itemLabelContainer, { paddingRight: spacing(12) }]}>
+                          <Text style={[styles.itemLabel, { fontSize: ms(15), lineHeight: ms(22) }]}>{item.label}</Text>
+                        </View>
+                        <View style={[styles.toggleContainer, { gap: spacing(5) }]}>
+                          <Text style={[styles.rightLabel, { fontSize: ms(13) }]}>{item.rightLabel}</Text>
+                          <Switch
+                            style={[styles.toggle, { transform: [{ scaleX: scale(0.9) }, { scaleY: scale(0.9) }] }]}
+                            value={item.value}
+                            onValueChange={item.onToggle}
+                            trackColor={{ false: '#D0D5DD', true: '#27AE60' }}
+                            thumbColor="#FFFFFF"
+                          />
+                        </View>
                       </View>
-                      <View style={styles.toggleContainer}>
-                        <Text style={styles.rightLabel}>{item.rightLabel}</Text>
-                        <Switch
-                          style={styles.toggle}
-                          value={item.value}
-                          onValueChange={item.onToggle}
-                          trackColor={{ false: '#D0D5DD', true: '#27AE60' }}
-                          thumbColor="#FFFFFF"
-                        />
-                      </View>
-                    </View>
-                  ) : (
-                    // Navigation Item
-                    <TouchableOpacity 
-                      style={styles.navItem}
-                      onPress={() => handleNavigation(item.id)}
-                    >
-                      <View style={styles.itemLabelContainer}>
-                        <Text style={[
-                          styles.itemLabel,
-                          item.isDestructive && styles.itemLabelDestructive
-                        ]}>
-                          {item.label}
-                        </Text>
-                        {item.subtitle && (
-                          <Text style={styles.itemSubtitle}>{item.subtitle}</Text>
-                        )}
-                      </View>
-                      <Icon name="chevron-right" size={24} color="#CCCCCC" />
-                    </TouchableOpacity>
-                  )}
+                    ) : (
+                      // Navigation Item
+                      <TouchableOpacity 
+                        style={[styles.navItem, { paddingHorizontal: spacing(16), paddingVertical: vscale(9) }]}
+                        onPress={() => handleNavigation(item.id)}
+                      >
+                        <View style={[styles.itemLabelContainer, { paddingRight: spacing(12) }]}>
+                          <Text style={[
+                            styles.itemLabel,
+                            item.isDestructive && styles.itemLabelDestructive,
+                            { fontSize: ms(15), lineHeight: ms(22) }
+                          ]}>
+                            {item.label}
+                          </Text>
+                          {item.subtitle && (
+                            <Text style={[styles.itemSubtitle, { fontSize: ms(13), marginTop: vscale(4), lineHeight: ms(18) }]}>{item.subtitle}</Text>
+                          )}
+                        </View>
+                        <Icon name="chevron-right" size={ms(24)} color="#CCCCCC" />
+                      </TouchableOpacity>
+                    )}
 
-                  {/* Divider */}
-                  {index < section.items.length - 1 && (
-                    <View style={styles.itemDivider} />
-                  )}
-                </View>
-              ))}
+                    {/* Divider */}
+                    {index < section.items.length - 1 && (
+                      <View style={[styles.itemDivider, { height: scale(1), marginHorizontal: spacing(16) }]} />
+                    )}
+                  </View>
+                ))}
+              </View>
+
+              {/* Footer Text */}
+              {section.footer && (
+                <Text style={[styles.sectionFooter, { fontSize: ms(12), marginTop: vscale(10), lineHeight: ms(16) }]}>{section.footer}</Text>
+              )}
             </View>
+          ))}
 
-            {/* Footer Text */}
-            {section.footer && (
-              <Text style={styles.sectionFooter}>{section.footer}</Text>
-            )}
-          </View>
-        ))}
-
-        <View style={styles.bottomSpacing} />
+          <View style={[styles.bottomSpacing, { height: vscale(20) }]} />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -216,29 +272,20 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 20,
   },
 
   sectionWrapper: {
-    marginBottom: 12,
   },
 
   // ===== SECTION TITLE =====
   sectionTitle: {
-    fontSize: 15,
     fontWeight: '700',
     color: '#2C3E50',
-    marginBottom: 7,
-    marginLeft: 4,
   },
 
   // ===== SECTION CARD =====
   sectionCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
     borderColor: '#E8EAED',
     overflow: 'hidden',
     shadowColor: '#000000',
@@ -257,8 +304,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
   },
 
   // ===== NAV ITEM =====
@@ -266,20 +311,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 9,
   },
 
   itemLabelContainer: {
     flex: 1,
-    paddingRight: 12,
   },
 
   itemLabel: {
-    fontSize: 15,
     fontWeight: '600',
     color: '#2C3E50',
-    lineHeight: 22,
   },
 
   itemLabelDestructive: {
@@ -287,50 +327,38 @@ const styles = StyleSheet.create({
   },
 
   itemSubtitle: {
-    fontSize: 13,
     fontWeight: '400',
     color: '#999999',
-    marginTop: 4,
-    lineHeight: 18,
   },
 
   toggleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
   },
 
   rightLabel: {
-    fontSize: 13,
     fontWeight: '500',
     color: '#666666',
   },
 
   toggle: {
-    transform: [{ scaleX: 0.9 }, { scaleY: 0.9 }],
   },
 
   // ===== DIVIDER =====
   itemDivider: {
-    height: 1,
     backgroundColor: '#F0F1F3',
-    marginHorizontal: 16,
   },
 
   // ===== SECTION FOOTER =====
   sectionFooter: {
-    fontSize: 12,
     fontWeight: '400',
     color: '#999999',
     textAlign: 'center',
-    marginTop: 10,
     fontStyle: 'italic',
-    lineHeight: 16,
   },
 
   // ===== SPACING =====
   bottomSpacing: {
-    height: 20,
   },
 });
 

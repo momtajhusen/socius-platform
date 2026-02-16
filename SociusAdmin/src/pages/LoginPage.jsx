@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAlert } from '../hooks/useAlert';
 import { useAuth } from '../context/AuthContext';
@@ -157,9 +157,9 @@ const LoginPage = () => {
         
         <div className="flex items-center justify-center">
           <div className="text-sm">
-            <a href="#" className="font-medium text-gray-500 hover:text-socius-red dark:text-gray-400 underline decoration-1 underline-offset-2">
+            <Link to="/forgot-password" size="sm" className="font-medium text-gray-500 hover:text-socius-red dark:text-gray-400 underline decoration-1 underline-offset-2">
               Forgot password?
-            </a>
+            </Link>
           </div>
         </div>
       </form>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import Table from '../components/common/Table';
 import { motion } from 'framer-motion';
 import { useAlert } from '../hooks/useAlert';
 import Card from '../components/common/Card';
@@ -38,6 +39,44 @@ const IncidentReviewPage = () => {
   ];
 
   const currentIncident = incidents.find(i => i.id === selectedIncident) || incidents[0];
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+
+  const columns = [
+    { header: 'ID', accessor: 'id', className: 'font-medium text-gray-900 dark:text-white' },
+    { header: 'Date & Time', accessor: 'date' },
+    { header: 'Category', accessor: 'category', className: 'text-gray-900 dark:text-white' },
+    { header: 'Scenario', accessor: 'scenario' },
+    { 
+      header: 'Outcome', 
+      accessor: 'outcome',
+      render: (row) => (
+        <span className={`
+          ${row.outcomeType === 'negative' ? 'text-red-600 dark:text-red-400' : ''}
+          ${row.outcomeType === 'warning' ? 'text-yellow-600 dark:text-yellow-400' : ''}
+          ${row.outcomeType === 'neutral' ? 'text-gray-900 dark:text-white' : ''}
+        `}>
+          {row.outcome}
+        </span>
+      )
+    },
+    { header: 'Status', accessor: 'status' }
+  ];
+
+  const filteredData = useMemo(() => {
+    return incidents.filter(item => 
+      item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.scenario.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.id.toString().includes(searchTerm)
+    );
+  }, [incidents, searchTerm]);
+
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage]);
 
   const renderOutcomeBadge = (outcome, type) => {
     let classes = "px-2 py-1 rounded text-xs font-medium ";
@@ -122,59 +161,27 @@ const IncidentReviewPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         {/* Left Column: Incident List */}
-        <Card className="lg:col-span-8 overflow-hidden p-0">
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white">Incident List</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date & Time</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Category</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Scenario</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Outcome</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {incidents.map((incident) => (
-                  <tr 
-                    key={incident.id} 
-                    onClick={() => setSelectedIncident(incident.id)}
-                    className={`cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${selectedIncident === incident.id ? 'bg-red-50 dark:bg-red-900/10' : ''}`}
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                      {incident.id}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {incident.date}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      {incident.category}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {incident.scenario}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <span className={`
-                        ${incident.outcomeType === 'negative' ? 'text-red-600 dark:text-red-400' : ''}
-                        ${incident.outcomeType === 'warning' ? 'text-yellow-600 dark:text-yellow-400' : ''}
-                        ${incident.outcomeType === 'neutral' ? 'text-gray-900 dark:text-white' : ''}
-                      `}>
-                        {incident.outcome}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {incident.status}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <div className="lg:col-span-8">
+          <Table
+            title="Incident List"
+            columns={columns}
+            data={paginatedData}
+            onSearch={(value) => {
+              setSearchTerm(value);
+              setCurrentPage(1);
+            }}
+            searchPlaceholder="Search incidents..."
+            pagination={{
+              currentPage,
+              totalPages: Math.ceil(filteredData.length / itemsPerPage),
+              totalItems: filteredData.length,
+              itemsPerPage
+            }}
+            onPageChange={setCurrentPage}
+            onRowClick={(row) => setSelectedIncident(row.id)}
+            rowClassName={(row) => row.id === selectedIncident ? 'bg-red-50 dark:bg-red-900/10' : ''}
+          />
+        </div>
 
         {/* Right Column: Incident Summary */}
         <Card className="lg:col-span-4 flex flex-col p-0">

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAlert } from '../hooks/useAlert';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
+import Table from '../components/common/Table';
 import { 
   Heart, 
   HandHelping, 
@@ -24,6 +25,9 @@ const ContentManagementPage = () => {
   const [isEditPanelOpen, setIsEditPanelOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   // Mock Data
   const [categories, setCategories] = useState([
@@ -50,6 +54,8 @@ const ContentManagementPage = () => {
     setActiveTab(tab);
     setIsEditPanelOpen(false);
     setEditingCategory(null);
+    setSearchTerm('');
+    setCurrentPage(1);
   };
 
   const handleEdit = (category) => {
@@ -110,6 +116,68 @@ const ContentManagementPage = () => {
     }
   };
 
+  const categoryColumns = [
+    { header: 'Category Name', accessor: 'name', className: 'font-medium text-gray-900 dark:text-white' },
+    { header: 'Description', accessor: 'description' },
+    { header: 'Status', accessor: 'status', render: (row) => (
+      <div className="flex items-center">
+        <div className="h-5 w-5 bg-green-600 rounded flex items-center justify-center mr-2">
+           <CheckCircle className="h-3.5 w-3.5 text-white" />
+        </div>
+        <span className="text-gray-700 dark:text-gray-300">{row.status}</span>
+      </div>
+    )},
+    { header: 'Action', accessor: 'actions', render: (row) => (
+      <div className="flex items-center space-x-3">
+        <button 
+          onClick={(e) => { e.stopPropagation(); handleEdit(row); }}
+          className="text-socius-red hover:text-brand-dark transition-colors"
+          title="Edit"
+        >
+          <Edit2 className="w-4 h-4" />
+        </button>
+        <button 
+          onClick={(e) => { e.stopPropagation(); handleDelete(row.name); }}
+          className="text-socius-red hover:text-brand-dark transition-colors"
+          title="Disable"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
+    )}
+  ];
+
+  const scenarioColumns = [
+    { header: 'Scenario Name', accessor: 'name', className: 'font-medium text-gray-900 dark:text-white' },
+    { header: 'Risk Tier', accessor: 'risk', render: (row) => (
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+        row.risk === 'High' ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200' :
+        row.risk === 'Medium' ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-200' :
+        'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200'
+      }`}>
+        {row.risk}
+      </span>
+    )},
+    { header: 'Status', accessor: 'status' },
+    { header: 'Action', accessor: 'actions', render: (row) => (
+       <Link to="/content/scenario-config" className="text-socius-red hover:text-brand-dark">Edit</Link>
+    )}
+  ];
+
+  const filteredData = useMemo(() => {
+    if (activeTab === 'Categories') {
+      return categories.filter(c => c.name.toLowerCase().includes(searchTerm.toLowerCase()));
+    } else if (activeTab === 'Scenarios') {
+      return scenarios.filter(s => s.name.toLowerCase().includes(searchTerm.toLowerCase()));
+    }
+    return [];
+  }, [activeTab, categories, scenarios, searchTerm]);
+
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage]);
+
   return (
     <div className="flex flex-col h-[calc(100vh-theme(spacing.32))]">
       <div className="mb-6">
@@ -144,115 +212,49 @@ const ContentManagementPage = () => {
         {/* Left Side: Table */}
         <div className="flex-1 overflow-y-auto p-4 md:p-6">
           {activeTab === 'Categories' && (
-            <div className="overflow-x-auto ring-1 ring-black ring-opacity-5 rounded-lg">
-              <table className="min-w-full divide-y divide-gray-300 dark:divide-gray-700">
-                <thead className="bg-gray-50 dark:bg-gray-700">
-                  <tr>
-                    <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 dark:text-white sm:pl-6">
-                      Category Name
-                    </th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">
-                      Description
-                    </th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">
-                      Status
-                    </th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
-                  {categories.map((category, index) => (
-                    <motion.tr 
-                      key={category.id}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 dark:text-white sm:pl-6">
-                        {category.name}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        {category.description}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        <div className="flex items-center">
-                          <div className="h-5 w-5 bg-green-600 rounded flex items-center justify-center mr-2">
-                             <CheckCircle className="h-3.5 w-3.5 text-white" />
-                          </div>
-                          <span className="text-gray-700 dark:text-gray-300">{category.status}</span>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        <div className="flex items-center space-x-3">
-                          <button 
-                            onClick={() => handleEdit(category)}
-                            className="text-socius-red hover:text-brand-dark transition-colors"
-                            title="Edit"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          <button 
-                            onClick={() => handleDelete(category.name)}
-                            className="text-socius-red hover:text-brand-dark transition-colors"
-                            title="Disable"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table 
+              columns={categoryColumns}
+              data={paginatedData}
+              onSearch={(value) => {
+                setSearchTerm(value);
+                setCurrentPage(1);
+              }}
+              searchPlaceholder="Search categories..."
+              pagination={{
+                currentPage,
+                totalPages: Math.ceil(filteredData.length / itemsPerPage),
+                totalItems: filteredData.length,
+                itemsPerPage
+              }}
+              onPageChange={setCurrentPage}
+            />
           )}
 
           {activeTab === 'Scenarios' && (
-            <div className="flex flex-col h-full">
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-800/50">
-                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">Available Scenarios</h3>
+            <Table 
+              columns={scenarioColumns}
+              data={paginatedData}
+              onSearch={(value) => {
+                setSearchTerm(value);
+                setCurrentPage(1);
+              }}
+              searchPlaceholder="Search scenarios..."
+              pagination={{
+                currentPage,
+                totalPages: Math.ceil(filteredData.length / itemsPerPage),
+                totalItems: filteredData.length,
+                itemsPerPage
+              }}
+              onPageChange={setCurrentPage}
+              actions={
                 <Link 
                   to="/content/scenario-config" 
                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-socius-red hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-socius-red"
                 >
                   <Plus className="mr-2 h-4 w-4" /> Create Scenario
                 </Link>
-              </div>
-              <div className="overflow-x-auto ring-1 ring-black ring-opacity-5 rounded-lg m-4">
-                <table className="min-w-full divide-y divide-gray-300 dark:divide-gray-700">
-                  <thead className="bg-gray-50 dark:bg-gray-700">
-                    <tr>
-                      <th className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 dark:text-white sm:pl-6">Scenario Name</th>
-                      <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">Risk Tier</th>
-                      <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-white">Status</th>
-                      <th className="relative py-3.5 pl-3 pr-4 sm:pr-6"><span className="sr-only">Edit</span></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
-                    {scenarios.map((scenario) => (
-                      <tr key={scenario.id}>
-                        <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 dark:text-white sm:pl-6">{scenario.name}</td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            scenario.risk === 'High' ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200' :
-                            scenario.risk === 'Medium' ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-200' :
-                            'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200'
-                          }`}>
-                            {scenario.risk}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400">{scenario.status}</td>
-                        <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                          <Link to="/content/scenario-config" className="text-socius-red hover:text-brand-dark">Edit</Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+              }
+            />
           )}
 
           {activeTab !== 'Categories' && activeTab !== 'Scenarios' && (

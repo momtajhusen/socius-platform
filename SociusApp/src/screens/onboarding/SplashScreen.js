@@ -1,101 +1,111 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, Image, Animated, Dimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
+import { View, Text, Image, StyleSheet, Dimensions, Animated, Platform } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { useResponsive } from '../../utils/responsive';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const { width } = Dimensions.get('window');
+import * as ExpoSplashScreen from 'expo-splash-screen';
 
-const SplashScreen = ({ navigation }) => {
+const { width, height } = Dimensions.get('window');
+
+const SplashScreen = () => {
+  const navigation = useNavigation();
+  const { scale, ms, spacing } = useResponsive();
   const fadeAnim = new Animated.Value(0);
-  const scaleAnim = new Animated.Value(0.8);
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 1000,
-        useNativeDriver: true,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 4,
-        useNativeDriver: true,
-      }),
-    ]).start();
+    // Hide native splash screen as soon as our custom component is mounted
+    const hideNativeSplash = async () => {
+      try {
+        await ExpoSplashScreen.hideAsync();
+      } catch (e) {
+        console.warn('Error hiding native splash:', e);
+      }
+    };
+    hideNativeSplash();
 
-    // Navigate to Welcome screen after 2.5 seconds
-    const timer = setTimeout(() => {
-      navigation.replace('Welcome');
-    }, 2500);
+    // Start fade in animation for logo and text
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 1000,
+      useNativeDriver: true,
+    }).start();
+
+    // Navigate after some time based on onboarding status
+    const timer = setTimeout(async () => {
+      try {
+        const hasCompleted = await AsyncStorage.getItem('HAS_COMPLETED_ONBOARDING');
+        if (hasCompleted) {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
+          });
+        } else {
+          navigation.replace('WhatSociusIs');
+        }
+      } catch (e) {
+        navigation.replace('WhatSociusIs');
+      }
+    }, 3000);
 
     return () => clearTimeout(timer);
   }, []);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <StatusBar style="light" backgroundColor="#111111" />
-      <Animated.View 
-        style={[
-          styles.logoContainer, 
-          { 
-            opacity: fadeAnim,
-            transform: [{ scale: scaleAnim }]
-          }
-        ]}
-      >
-        <View style={styles.logoPlaceholder}>
+    <View style={styles.container}>
+      <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+        <View style={styles.logoContainer}>
           <Image 
             source={require('../../assets/icons/icon-03.png')}
-            style={styles.logo}
+            style={{ width: scale(150), height: scale(150) }}
             resizeMode="contain"
           />
         </View>
-        <Animated.Text style={[styles.appName, { opacity: fadeAnim }]}>
-          Socius
-        </Animated.Text>
-        <Animated.Text style={[styles.tagline, { opacity: fadeAnim }]}>
-          You're not alone.
-        </Animated.Text>
+        
+        <View style={styles.textContainer}>
+          <Text style={[styles.title, { fontSize: ms(48) }]}>
+            Socius
+          </Text>
+          <Text style={[styles.subtitle, { fontSize: ms(20), marginTop: spacing.xs }]}>
+            You're not alone.
+          </Text>
+        </View>
       </Animated.View>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#111111',
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  content: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    // Figma looks like it's slightly above the absolute center
+    marginTop: -height * 0.05,
   },
   logoContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: 0,
+    margin: 0,
+    marginBottom: -10, // Negative margin to bring text even closer to logo
   },
-  logoPlaceholder: {
-    width: 120,
-    height: 120,
-    marginBottom: 5,
-    justifyContent: 'center',
+  textContainer: {
     alignItems: 'center',
   },
-  logo: {
-    width: 170,
-    height: 170,
-  },
-  appName: {
+  title: {
     fontWeight: '700',
-    fontFamily: 'System',
-    color: '#6F6F6F',
-    fontSize: 40,
-    letterSpacing: 1,
+    color: '#4A4A4A',
+    letterSpacing: -0.5,
   },
-  tagline: {
-    marginTop: 8,
-    fontFamily: 'System',
-    color: '#8D8D8D',
-    fontSize: 16,
-    letterSpacing: 0.3,
+  subtitle: {
+    fontWeight: '400',
+    color: '#000000',
+    marginTop:10
   },
 });
 

@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { useResponsive } from '../../utils/responsive';
+
 const ShareLocationScreen = ({ navigation, route }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const { reason } = route.params || {};
   const [note, setNote] = useState('');
 
@@ -19,77 +23,77 @@ const ShareLocationScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
-          <Icon name="arrow-left" size={24} color="#666666" />
+      <View style={[styles.header, { paddingHorizontal: spacing(16), paddingVertical: vscale(12), borderBottomWidth: scale(1) }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.headerBtn, { padding: scale(8), width: scale(40) }]}>
+          <Icon name="arrow-left" size={scale(24)} color="#666666" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{getTitle()}</Text>
-        <View style={styles.headerBtn} />
+        <Text style={[styles.headerTitle, { fontSize: ms(18) }]}>{getTitle()}</Text>
+        <View style={[styles.headerBtn, { width: scale(40) }]} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        
-        {/* Input Card */}
-        <View style={styles.card}>
-          <Text style={styles.label}>Add one line <Text style={styles.optional}>(optional)</Text></Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Anything helpful others should know (optional)"
-            placeholderTextColor="#999999"
-            value={note}
-            onChangeText={setNote}
-            multiline
-          />
-          <Text style={styles.helperText}>Keep it short. Do not include names or accusations.</Text>
-        </View>
+      <ScrollView contentContainerStyle={[styles.scroll, { padding: spacing(16), paddingBottom: vscale(40), alignItems: 'center' }]} showsVerticalScrollIndicator={false}>
+        <View style={{ width: contentWidth }}>
+          {/* Input Card */}
+          <View style={[styles.card, { borderRadius: scale(12), padding: spacing(16), marginBottom: vscale(16), shadowRadius: scale(6), elevation: scale(3), borderWidth: scale(1) }]}>
+            <Text style={[styles.label, { fontSize: ms(14), marginBottom: vscale(8) }]}>Add one line <Text style={[styles.optional, { fontSize: ms(14) }]}>(optional)</Text></Text>
+            <TextInput
+              style={[styles.input, { borderRadius: scale(8), paddingHorizontal: spacing(12), paddingVertical: vscale(10), fontSize: ms(14), minHeight: vscale(48), marginBottom: vscale(8), borderWidth: scale(1) }]}
+              placeholder="Anything helpful others should know (optional)"
+              placeholderTextColor="#999999"
+              value={note}
+              onChangeText={setNote}
+              multiline
+            />
+            <Text style={[styles.helperText, { fontSize: ms(11) }]}>Keep it short. Do not include names or accusations.</Text>
+          </View>
 
-        {/* Location Card */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Icon name="map-marker" size={24} color="#C94444" style={styles.cardIcon} />
-            <View>
-              <Text style={styles.cardTitle}>Share your current location</Text>
-              <Text style={styles.cardSubtitle}>Only with people who choose to view this request.</Text>
+          {/* Location Card */}
+          <View style={[styles.card, { borderRadius: scale(12), padding: spacing(16), marginBottom: vscale(16), shadowRadius: scale(6), elevation: scale(3), borderWidth: scale(1) }]}>
+            <View style={[styles.cardHeader, { marginBottom: vscale(12) }]}>
+              <Icon name="map-marker" size={scale(24)} color="#C94444" style={[styles.cardIcon, { marginRight: spacing(12) }]} />
+              <View>
+                <Text style={[styles.cardTitle, { fontSize: ms(15), marginBottom: vscale(2) }]}>Share your current location</Text>
+                <Text style={[styles.cardSubtitle, { fontSize: ms(12), lineHeight: vscale(18) }]}>Only with people who choose to view this request.</Text>
+              </View>
+            </View>
+            <View style={[styles.locationBox, { borderRadius: scale(8), padding: spacing(12), height: vscale(48), borderWidth: scale(1) }]}>
+              <View style={[styles.mapLine, { height: scale(2) }]} />
+              <Text style={[styles.locationText, { fontSize: ms(14), paddingHorizontal: spacing(8) }]}>Near Oakwood Ave</Text>
             </View>
           </View>
-          <View style={styles.locationBox}>
-            <View style={styles.mapLine} />
-            <Text style={styles.locationText}>Near Oakwood Ave</Text>
-          </View>
-        </View>
 
-        {/* Info Card */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Icon name="file-document-outline" size={24} color="#7F8C8D" style={styles.cardIcon} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>You're sharing information voluntarily.</Text>
-              <Text style={styles.cardSubtitle}>Nothing is sent until you confirm. You can cancel at any time.</Text>
+          {/* Info Card */}
+          <View style={[styles.card, { borderRadius: scale(12), padding: spacing(16), marginBottom: vscale(16), shadowRadius: scale(6), elevation: scale(3), borderWidth: scale(1) }]}>
+            <View style={[styles.cardHeader, { marginBottom: vscale(12) }]}>
+              <Icon name="file-document-outline" size={scale(24)} color="#7F8C8D" style={[styles.cardIcon, { marginRight: spacing(12) }]} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.cardTitle, { fontSize: ms(15), marginBottom: vscale(2) }]}>You're sharing information voluntarily.</Text>
+                <Text style={[styles.cardSubtitle, { fontSize: ms(12), lineHeight: vscale(18) }]}>Nothing is sent until you confirm. You can cancel at any time.</Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        {/* Action Button */}
-        <TouchableOpacity 
-          style={styles.actionButton} 
-          activeOpacity={0.9}
-          onPress={() => {
-             navigation.navigate('RequestShared');
-          }}
-        >
-          <LinearGradient
-            colors={['#D84D42', '#B93A30']}
-            style={styles.gradientBtn}
+          {/* Action Button */}
+          <TouchableOpacity 
+            style={[styles.actionButton, { marginTop: vscale(8), marginBottom: vscale(16), borderRadius: scale(30), shadowRadius: scale(8), elevation: scale(5) }]} 
+            activeOpacity={0.9}
+            onPress={() => {
+               navigation.navigate('RequestShared');
+            }}
           >
-            <Text style={styles.btnText}>Share Presence Request</Text>
-          </LinearGradient>
-        </TouchableOpacity>
+            <LinearGradient
+              colors={['#D84D42', '#B93A30']}
+              style={[styles.gradientBtn, { paddingVertical: vscale(16), borderRadius: scale(30) }]}
+            >
+              <Text style={[styles.btnText, { fontSize: ms(16) }]}>Share Presence Request</Text>
+            </LinearGradient>
+          </TouchableOpacity>
 
-        {/* Footer */}
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.footerLink}>
-          <Text style={styles.footerText}>Cancel and go back</Text>
-        </TouchableOpacity>
-
+          {/* Footer */}
+          <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.footerLink, { padding: scale(8) }]}>
+            <Text style={[styles.footerText, { fontSize: ms(14) }]}>Cancel and go back</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

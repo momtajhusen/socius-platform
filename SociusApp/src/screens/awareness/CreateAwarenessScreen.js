@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useResponsive } from '../../utils/responsive';
 
 const CATEGORY_TITLES = {
   calm_presence: 'Need Calm Presence',
@@ -10,6 +12,7 @@ const CATEGORY_TITLES = {
 };
 
 const CreateAwarenessScreen = ({ navigation, route }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const category = route?.params?.category || 'calm_presence';
   const [query, setQuery] = useState('');
   const [selectedChip, setSelectedChip] = useState(null);
@@ -55,60 +58,62 @@ const CreateAwarenessScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
-          <Icon name="arrow-left" size={24} color="#A83A30" />
+      <View style={[styles.header, { paddingHorizontal: spacing(16), paddingVertical: vscale(12), borderBottomWidth: scale(1) }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.headerBtn, { padding: scale(8) }]}>
+          <Icon name="arrow-left" size={scale(24)} color="#A83A30" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Socius</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={styles.headerBtn}>
+        <Text style={[styles.headerTitle, { fontSize: ms(20) }]}>Socius</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={[styles.headerBtn, { padding: scale(8) }]}>
           {/* Placeholder for spacing or settings if needed, keeping it empty or balanced */}
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>{CATEGORY_TITLES[category] || 'Need Calm Presence'}</Text>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingHorizontal: spacing(20), paddingTop: vscale(10), paddingBottom: vscale(60) }]} showsVerticalScrollIndicator={false}>
+        <View style={{ width: contentWidth, alignSelf: 'center' }}>
+          <Text style={[styles.title, { fontSize: ms(20), marginBottom: vscale(10) }]}>{CATEGORY_TITLES[category] || 'Need Calm Presence'}</Text>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.chipsScroll}
-          contentContainerStyle={styles.chipsRow}
-          bounces={false}
-          alwaysBounceHorizontal={false}
-          overScrollMode="never"
-        >
-          {chips.map((chip) => (
-            <TouchableOpacity key={chip.id} style={[styles.chip, selectedChip === chip.id && styles.chipActive]} activeOpacity={0.85} onPress={() => setSelectedChip(chip.id)}>
-              <Icon name={chip.icon} size={18} color="#C94444" style={{ marginRight: 6 }} />
-              <Text style={[styles.chipText, selectedChip === chip.id && styles.chipTextActive]}>{chip.label}</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={[styles.chipsScroll, { marginBottom: vscale(1) }]}
+            contentContainerStyle={[styles.chipsRow, { gap: spacing(12), paddingVertical: vscale(2), paddingHorizontal: spacing(4) }]}
+            bounces={false}
+            alwaysBounceHorizontal={false}
+            overScrollMode="never"
+          >
+            {chips.map((chip) => (
+              <TouchableOpacity key={chip.id} style={[styles.chip, selectedChip === chip.id && styles.chipActive, { borderRadius: scale(999), paddingHorizontal: spacing(12), paddingVertical: vscale(6), minHeight: vscale(36), shadowRadius: scale(3), elevation: scale(2) }]} activeOpacity={0.85} onPress={() => setSelectedChip(chip.id)}>
+                <Icon name={chip.icon} size={scale(18)} color="#C94444" style={{ marginRight: spacing(6) }} />
+                <Text style={[styles.chipText, selectedChip === chip.id && styles.chipTextActive, { fontSize: ms(13) }]}>{chip.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          <View style={[styles.searchWrap, { borderRadius: scale(12), paddingHorizontal: spacing(16), paddingVertical: vscale(2), marginTop: vscale(10), marginBottom: vscale(16), shadowRadius: scale(6), elevation: scale(2) }]}>
+            <Icon name="magnify" size={scale(22)} color="#999999" />
+            <TextInput
+              style={[styles.searchInput, { marginLeft: spacing(8), fontSize: ms(15) }]}
+              placeholder="Search within this category"
+              placeholderTextColor="#9AA1A9"
+              value={query}
+              onChangeText={setQuery}
+            />
+          </View>
+
+          {items.map((item) => (
+            <TouchableOpacity key={item.id} style={[styles.listCard, { borderRadius: scale(16), paddingHorizontal: spacing(16), paddingVertical: vscale(16), marginBottom: vscale(12), shadowRadius: scale(8), elevation: scale(3) }]} activeOpacity={0.9} onPress={() => handleSelect(item)}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.listTitle, { fontSize: ms(15), marginBottom: vscale(4) }]}>{item.title}</Text>
+                <Text style={[styles.listDesc, { fontSize: ms(12) }]}>{item.desc}</Text>
+              </View>
+              <Icon name="chevron-right" size={scale(22)} color="#9AA1A9" />
             </TouchableOpacity>
           ))}
-        </ScrollView>
 
-        <View style={styles.searchWrap}>
-          <Icon name="magnify" size={22} color="#999999" />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search within this category"
-            placeholderTextColor="#9AA1A9"
-            value={query}
-            onChangeText={setQuery}
-          />
-        </View>
-
-        {items.map((item) => (
-          <TouchableOpacity key={item.id} style={styles.listCard} activeOpacity={0.9} onPress={() => handleSelect(item)}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.listTitle}>{item.title}</Text>
-              <Text style={styles.listDesc}>{item.desc}</Text>
-            </View>
-            <Icon name="chevron-right" size={22} color="#9AA1A9" />
-          </TouchableOpacity>
-        ))}
-
-        <View style={styles.footerNoteWrap}>
-          <View style={styles.sectionDivider} />
-          <Text style={styles.footerNote}>You can cancel anytime before sharing.</Text>
+          <View style={[styles.footerNoteWrap, { marginTop: vscale(6) }]}>
+            <View style={[styles.sectionDivider, { height: scale(1), marginVertical: vscale(10) }]} />
+            <Text style={[styles.footerNote, { fontSize: ms(12) }]}>You can cancel anytime before sharing.</Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -124,42 +129,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
     borderBottomColor: '#F0F0F0',
     backgroundColor: '#FFFFFF',
   },
   headerBtn: {
-    padding: 8,
   },
   headerTitle: {
-    fontSize: 20,
     fontWeight: '700',
     color: '#C94444',
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
     alignItems: 'stretch',
   },
   title: {
-    fontSize: 20,
     fontWeight: '600',
     color: '#666666',
     textAlign: 'center',
-    marginBottom: 1,
   },
   chipsScroll: {
-    marginBottom: 1,
   },
   chipsRow: {
     flexDirection: 'row',
-    gap: 12,
-    paddingVertical: 2,
-    paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'flex-start',
     flexGrow: 0,
@@ -168,15 +159,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    minHeight: 36,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
   },
   chipActive: {
     backgroundColor: '#FFFFFF',
@@ -184,7 +169,6 @@ const styles = StyleSheet.create({
     borderColor: '#2F80ED',
   },
   chipText: {
-    fontSize: 13,
     color: '#C94444',
     fontWeight: '600',
   },
@@ -195,57 +179,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    marginBottom: 16,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
   },
   searchInput: {
     flex: 1,
-    marginLeft: 8,
-    fontSize: 15,
     color: '#2C3E50',
   },
   listCard: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    marginBottom: 12,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
   },
   listTitle: {
-    fontSize: 15,
     fontWeight: '700',
     color: '#2C3E50',
-    marginBottom: 4,
   },
   listDesc: {
-    fontSize: 12,
     color: '#666666',
   },
   sectionDivider: {
-    height: 1,
     backgroundColor: '#E8EAED',
-    marginVertical: 10,
   },
   footerNoteWrap: {
     alignItems: 'center',
-    marginTop: 6,
   },
   footerNote: {
-    fontSize: 12,
     color: '#999999',
     textAlign: 'center',
   },

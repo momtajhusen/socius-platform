@@ -1,10 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 
+import { useResponsive } from '../../utils/responsive';
+
 const AwarenessClosedScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
+
   const handleReturnHome = () => navigation.navigate('HomeScreen');
 
   return (
@@ -12,49 +17,86 @@ const AwarenessClosedScreen = ({ navigation }) => {
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: spacing(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>Awareness Closed</Text>
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, { 
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(20),
+          paddingBottom: vscale(60),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth }}>
+          <Text style={[styles.title, { fontSize: ms(20), marginBottom: vscale(10) }]}>Awareness Closed</Text>
 
-        <View style={styles.heroWrap}>
-          <Image
-            source={require('../../assets/images/awareness/02.png')}
-            style={styles.heroImage}
-            resizeMode="contain"
-          />
+          <View style={[styles.heroWrap, { marginBottom: vscale(10) }]}>
+            <Image
+              source={require('../../assets/images/awareness/02.png')}
+              style={[styles.heroImage, { height: vscale(160) }]}
+              resizeMode="contain"
+            />
+          </View>
+
+          <View style={[styles.centerCard, { 
+            borderRadius: scale(16),
+            paddingHorizontal: spacing(16),
+            paddingVertical: vscale(14),
+            marginBottom: vscale(14),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <Text style={[styles.centerMain, { fontSize: ms(15), marginBottom: vscale(6) }]}>This awareness request has ended.</Text>
+            <Text style={[styles.centerSub, { fontSize: ms(12) }]}>No further action is expected.</Text>
+          </View>
+
+          <View style={[styles.blockCard, { 
+            borderRadius: scale(16),
+            paddingHorizontal: spacing(16),
+            paddingVertical: vscale(14),
+            marginBottom: vscale(14),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <Text style={[styles.blockHeader, { fontSize: ms(13), marginBottom: vscale(10) }]}>Why this may happen</Text>
+            <View style={[styles.listRow, { marginBottom: vscale(10) }]}><Icon name="lock-outline" size={scale(18)} color="#999999" /><Text style={[styles.listText, { fontSize: ms(14), marginLeft: spacing(10) }]}>The requester closed the request</Text></View>
+            <View style={[styles.listRow, { marginBottom: vscale(10) }]}><Icon name="clock-outline" size={scale(18)} color="#999999" /><Text style={[styles.listText, { fontSize: ms(14), marginLeft: spacing(10) }]}>Time limit was reached</Text></View>
+            <View style={styles.listRow}><Icon name="wifi-off" size={scale(18)} color="#999999" /><Text style={[styles.listText, { fontSize: ms(14), marginLeft: spacing(10) }]}>The requester went offline</Text></View>
+          </View>
+
+          <View style={[styles.blockCard, { 
+            borderRadius: scale(16),
+            paddingHorizontal: spacing(16),
+            paddingVertical: vscale(14),
+            marginBottom: vscale(14),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <Text style={[styles.blockHeader, { fontSize: ms(13), marginBottom: vscale(10) }]}>What you should do now</Text>
+            <View style={[styles.listRow, { marginBottom: vscale(10) }]}><Icon name="home-outline" size={scale(18)} color="#999999" /><Text style={[styles.listText, { fontSize: ms(14), marginLeft: spacing(10) }]}>Resume your day</Text></View>
+            <View style={[styles.listRow, { marginBottom: vscale(10) }]}><Icon name="check-circle-outline" size={scale(18)} color="#999999" /><Text style={[styles.listText, { fontSize: ms(14), marginLeft: spacing(10) }]}>No follow-up is required</Text></View>
+            <View style={styles.listRow}><Icon name="phone-outline" size={scale(18)} color="#999999" /><Text style={[styles.listText, { fontSize: ms(14), marginLeft: spacing(10) }]}>Use emergency contacts if you still have concerns</Text></View>
+          </View>
+
+          <Text style={[styles.helperText, { fontSize: ms(12), marginBottom: vscale(14) }]}>Closing a request does not mean something went wrong.</Text>
+
+          <Button title="Return Home" onPress={handleReturnHome} variant="gradient" size="large" fullWidth />
+
+          <View style={[styles.sectionDivider, { height: scale(1), marginVertical: vscale(12) }]} />
+          <Text style={[styles.footerNote, { fontSize: ms(12) }]}>Socius does not keep incidents open after closure.</Text>
         </View>
-
-        <View style={styles.centerCard}>
-          <Text style={styles.centerMain}>This awareness request has ended.</Text>
-          <Text style={styles.centerSub}>No further action is expected.</Text>
-        </View>
-
-        <View style={styles.blockCard}>
-          <Text style={styles.blockHeader}>Why this may happen</Text>
-          <View style={styles.listRow}><Icon name="lock-outline" size={18} color="#999999" /><Text style={styles.listText}>The requester closed the request</Text></View>
-          <View style={styles.listRow}><Icon name="clock-outline" size={18} color="#999999" /><Text style={styles.listText}>Time limit was reached</Text></View>
-          <View style={styles.listRow}><Icon name="wifi-off" size={18} color="#999999" /><Text style={styles.listText}>The requester went offline</Text></View>
-        </View>
-
-        <View style={styles.blockCard}>
-          <Text style={styles.blockHeader}>What you should do now</Text>
-          <View style={styles.listRow}><Icon name="home-outline" size={18} color="#999999" /><Text style={styles.listText}>Resume your day</Text></View>
-          <View style={styles.listRow}><Icon name="check-circle-outline" size={18} color="#999999" /><Text style={styles.listText}>No follow-up is required</Text></View>
-          <View style={styles.listRow}><Icon name="phone-outline" size={18} color="#999999" /><Text style={styles.listText}>Use emergency contacts if you still have concerns</Text></View>
-        </View>
-
-        <Text style={styles.helperText}>Closing a request does not mean something went wrong.</Text>
-
-        <Button title="Return Home" onPress={handleReturnHome} variant="gradient" size="large" fullWidth />
-
-        <View style={styles.sectionDivider} />
-        <Text style={styles.footerNote}>Socius does not keep incidents open after closure.</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -67,97 +109,60 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    alignItems: 'stretch',
   },
   title: {
-    fontSize: 20,
     fontWeight: '700',
     color: '#B23B35',
     textAlign: 'center',
-    marginBottom: 10,
   },
   heroWrap: {
     alignItems: 'center',
-    marginBottom: 10,
   },
   heroImage: {
     width: '100%',
-    height: 160,
   },
   centerCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
     borderColor: '#E8EAED',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 14,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
     alignItems: 'center',
   },
   centerMain: {
-    fontSize: 15,
     fontWeight: '700',
     color: '#2C3E50',
-    marginBottom: 6,
     textAlign: 'center',
   },
   centerSub: {
-    fontSize: 12,
     color: '#666666',
     textAlign: 'center',
   },
   blockCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
     borderColor: '#E8EAED',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 14,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
   },
   blockHeader: {
-    fontSize: 13,
     fontWeight: '700',
     color: '#999999',
-    marginBottom: 10,
   },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 10,
   },
   listText: {
-    fontSize: 14,
     color: '#2C3E50',
   },
   helperText: {
     textAlign: 'center',
-    fontSize: 12,
     color: '#666666',
-    marginBottom: 14,
   },
   sectionDivider: {
-    height: 1,
     backgroundColor: '#E8EAED',
-    marginVertical: 12,
   },
   footerNote: {
     textAlign: 'center',
-    fontSize: 12,
     color: '#999999',
   },
 });

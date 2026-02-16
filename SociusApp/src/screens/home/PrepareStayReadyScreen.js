@@ -1,9 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
+import { useResponsive } from '../../utils/responsive';
 
 const PrepareStayReadyScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const items = [
     {
       icon: { name: 'message-outline', color: '#5A6F7D', bg: '#EEF3F6' },
@@ -52,53 +55,55 @@ const PrepareStayReadyScreen = ({ navigation }) => {
       />
 
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing(20), paddingBottom: vscale(30) }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Title */}
-        <Text style={styles.pageTitle}>Prepare & Stay Ready</Text>
-        <Text style={styles.pageSubtitle}>
-          Knowing what to do — and when not to.
-        </Text>
+        <View style={{ width: contentWidth, alignSelf: 'center' }}>
+          {/* Title */}
+          <Text style={[styles.pageTitle, { fontSize: ms(24), marginBottom: vscale(6) }]}>Prepare & Stay Ready</Text>
+          <Text style={[styles.pageSubtitle, { fontSize: ms(14), marginBottom: vscale(18) }]}>
+            Knowing what to do — and when not to.
+          </Text>
 
-        {/* List Cards */}
-        <View style={styles.listContainer}>
-          {items.map((item, idx) => (
-            <TouchableOpacity 
-              key={idx} 
-              style={styles.listCard}
-              activeOpacity={0.85}
-              onPress={() => navigation.navigate(item.route)}
-            >
-              <View style={[styles.iconCircle, { backgroundColor: item.icon.bg }]}>
-                <Icon name={item.icon.name} size={24} color={item.icon.color} />
+          {/* List Cards */}
+          <View style={[styles.listContainer, { marginBottom: vscale(20), gap: vscale(10) }]}>
+            {items.map((item, idx) => (
+              <TouchableOpacity 
+                key={idx} 
+                style={[styles.listCard, { borderRadius: scale(16), paddingHorizontal: spacing(14), paddingVertical: vscale(12), borderWidth: scale(1), shadowOffset: { width: 0, height: vscale(2) }, shadowRadius: scale(8), elevation: scale(2) }]}
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate(item.route)}
+              >
+                <View style={[styles.iconCircle, { backgroundColor: item.icon.bg, width: scale(36), height: scale(36), borderRadius: scale(18), marginRight: spacing(12) }]}>
+                  <Icon name={item.icon.name} size={scale(24)} color={item.icon.color} />
+                </View>
+                <View style={styles.listText}>
+                  <Text style={[styles.listTitle, { fontSize: ms(15), marginBottom: vscale(4) }]}>{item.title}</Text>
+                  <Text style={[styles.listSubtitle, { fontSize: ms(13), lineHeight: ms(20) }]}>{item.subtitle}</Text>
+                </View>
+                <Icon name="chevron-right" size={scale(24)} color="#999999" />
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Learn more */}
+          <Text style={[styles.learnTitle, { fontSize: ms(14), marginTop: vscale(6) }]}>Learn more</Text>
+          <View style={[styles.divider, { height: scale(1), marginVertical: vscale(12) }]} />
+
+          <View style={[styles.chipsRow, { gap: spacing(10), marginBottom: vscale(12) }]}>
+            {chips.map((chip, idx) => (
+              <View key={idx} style={[styles.chip, { gap: spacing(8), borderRadius: scale(18), paddingHorizontal: spacing(12), paddingVertical: vscale(8), borderWidth: scale(1), shadowOffset: { width: 0, height: vscale(2) }, shadowRadius: scale(6), elevation: scale(2) }]}>
+                <Icon name={chip.icon} size={scale(18)} color="#2C3E50" />
+                <Text style={[styles.chipText, { fontSize: ms(13) }]}>{chip.label}</Text>
               </View>
-              <View style={styles.listText}>
-                <Text style={styles.listTitle}>{item.title}</Text>
-                <Text style={styles.listSubtitle}>{item.subtitle}</Text>
-              </View>
-              <Icon name="chevron-right" size={24} color="#999999" />
-            </TouchableOpacity>
-          ))}
+            ))}
+          </View>
+
+          {/* Footer text */}
+          <Text style={[styles.footerText, { fontSize: ms(13), marginTop: vscale(6) }]}>
+            Preparation reduces harm and misunderstanding.
+          </Text>
         </View>
-
-        {/* Learn more */}
-        <Text style={styles.learnTitle}>Learn more</Text>
-        <View style={styles.divider} />
-
-        <View style={styles.chipsRow}>
-          {chips.map((chip, idx) => (
-            <View key={idx} style={styles.chip}>
-              <Icon name={chip.icon} size={18} color="#2C3E50" />
-              <Text style={styles.chipText}>{chip.label}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Footer text */}
-        <Text style={styles.footerText}>
-          Preparation reduces harm and misunderstanding.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -111,107 +116,67 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingBottom: 30,
   },
   pageTitle: {
-    fontSize: 24,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 6,
   },
   pageSubtitle: {
-    fontSize: 14,
     color: '#666666',
     textAlign: 'center',
-    marginBottom: 18,
   },
   listContainer: {
-    marginBottom: 20,
-    gap: 10,
   },
   listCard: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderWidth: 1,
     borderColor: '#E8EAED',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
   },
   iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
   },
   listText: {
     flex: 1,
   },
   listTitle: {
-    fontSize: 15,
     fontWeight: '700',
     color: '#2C3E50',
-    marginBottom: 4,
   },
   listSubtitle: {
-    fontSize: 13,
     color: '#666666',
-    lineHeight: 20,
   },
   learnTitle: {
-    fontSize: 14,
     fontWeight: '600',
     color: '#2C3E50',
     textAlign: 'center',
-    marginTop: 6,
   },
   divider: {
-    height: 1,
     backgroundColor: '#E8EAED',
-    marginVertical: 12,
   },
   chipsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 12,
     justifyContent:"center"
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
     backgroundColor: '#F5F1ED',
-    borderRadius: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderWidth: 1,
     borderColor: '#E8EAED',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
   },
   chipText: {
-    fontSize: 13,
     color: '#2C3E50',
   },
   footerText: {
-    fontSize: 13,
     color: '#888888',
     textAlign: 'center',
-    marginTop: 6,
   },
 });
 

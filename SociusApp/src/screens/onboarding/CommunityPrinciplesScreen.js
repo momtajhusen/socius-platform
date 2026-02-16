@@ -1,33 +1,35 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Image } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { View, Text, StyleSheet, ScrollView, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../../components/common/Button';
 import Header from '../../components/common/Header';
+import { useResponsive } from '../../utils/responsive';
 
 const CommunityPrinciplesScreen = ({ navigation }) => {
+  const { contentWidth, titleFont, subtitleFont, bodyFont, smallFont, scale, vscale, spacing, height } = useResponsive();
   const principles = [
     {
-      icon: 'handshake',
+      icon: require('../../assets/icons/icon-11.png'),
       title: "Respect First",
       description: "Treat everyone with dignity and patience."
     },
     {
-      icon: 'dove',
+      icon: require('../../assets/icons/icon-13.png'),
       title: "No Escalation",
       description: "This platform exists to calm situations, not intensify them."
     },
     {
-      icon: 'hand-open-variant',
+      icon: require('../../assets/icons/icon-15.png'),
       title: "Voluntary Participation",
       description: "No one is expected to act or respond."
     },
     {
-      icon: 'lock',
+      icon: require('../../assets/icons/icon-16.png'),
       title: "Privacy Matters",
       description: "Respect personal boundaries and shared information."
     },
     {
-      icon: 'walk',
+      icon: require('../../assets/icons/icon-17.png'),
       title: "Step Away When Needed",
       description: "Your safety comes first. Leaving is always okay."
     }
@@ -42,62 +44,66 @@ const CommunityPrinciplesScreen = ({ navigation }) => {
       />
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(20), paddingTop: vscale(10), paddingBottom: vscale(120) }]}
         showsVerticalScrollIndicator={false}
       >
+        <View style={{ alignItems: 'center', width: '100%', flex: 1, justifyContent: height > 700 ? 'center' : 'flex-start' }}>
+          {/* Main Card Container */}
+          <View style={[styles.cardContainer, { 
+            width: contentWidth, 
+            paddingVertical: vscale(20), 
+            paddingHorizontal: spacing(16), 
+            borderRadius: scale(24),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(8),
+            elevation: scale(3)
+          }]}>
+            {/* Title */}
+            <Text style={[styles.pageTitle, { fontSize: titleFont(20), marginBottom: vscale(12), lineHeight: titleFont(26) }]}>Our Community Principles</Text>
+            
+            {/* Divider */}
+            <View style={[styles.divider, { marginVertical: vscale(12), height: scale(1) }]} />
 
-        {/* Main Card Container */}
-        <View style={styles.cardContainer}>
-          {/* Title */}
-          <Text style={styles.pageTitle}>Our Community Principles</Text>
-          
-          {/* Divider */}
-          <View style={styles.divider} />
+            {/* Principles List */}
+            <View style={[styles.listContainer, { marginVertical: vscale(4) }]}>
+              {principles.map((item, index) => (
+                <View key={index} style={[styles.principleItem, { marginBottom: vscale(16) }]}>
+                  <View style={[styles.iconCircle, { width: scale(48), height: scale(48), borderRadius: scale(24), marginRight: spacing(14) }]}>
+                    <Image 
+                      source={item.icon} 
+                      style={{ width: scale(40), height: scale(40) }} 
+                      resizeMode="contain"
+                    />
+                  </View>
+                  <View style={[styles.textContainer, { paddingTop: vscale(2) }]}>
+                    <Text style={[styles.itemTitle, { fontSize: subtitleFont(16), fontWeight: '700', marginBottom: vscale(2), lineHeight: subtitleFont(22) }]}>{item.title}</Text>
+                    <Text style={[styles.itemDescription, { fontSize: bodyFont(13), lineHeight: bodyFont(18) }]}>{item.description}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
 
-          {/* Principles List */}
-          <View style={styles.listContainer}>
-            {principles.map((item, index) => (
-              <View key={index} style={styles.principleItem}>
-                <View style={styles.iconCircle}>
-                  {index === 1 ? (
-                    <Image 
-                      source={require('../../assets/icons/icon-24.png')} 
-                      style={styles.iconImage} 
-                    />
-                  ) : index === 2 ? (
-                    <Image 
-                      source={require('../../assets/icons/icon-25.png')} 
-                      style={styles.iconImage} 
-                    />
-                  ) : (
-                    <Icon name={item.icon} size={28} color="#DC5C69" />
-                  )}
-                </View>
-                <View style={styles.textContainer}>
-                  <Text style={styles.itemTitle}>{item.title}</Text>
-                  <Text style={styles.itemDescription}>{item.description}</Text>
-                </View>
-              </View>
-            ))}
+            {/* Divider */}
+            <View style={[styles.divider, { marginVertical: vscale(12), height: scale(1) }]} />
+
+            {/* Footer Text */}
+            <Text style={[styles.footerText, { fontSize: bodyFont(13), lineHeight: bodyFont(18) }]}>
+              These principles apply to everyone using Socius.
+            </Text>
           </View>
-
-          {/* Divider */}
-          <View style={styles.divider} />
-
-          {/* Footer Text */}
-          <Text style={styles.footerText}>
-            These principles apply to everyone using Socius.
-          </Text>
         </View>
       </ScrollView>
 
       {/* Button Footer */}
-      <View style={styles.footer}>
-        <Button 
-          title="Continue" 
-          onPress={() => navigation.navigate('PhoneVerification')}
-          fullWidth
-        />
+      <View style={[styles.footer, { paddingHorizontal: spacing(20), paddingVertical: vscale(12), paddingBottom: vscale(24), borderTopWidth: scale(1) }]}>
+        <View style={{ width: contentWidth, alignSelf: 'center' }}>
+          <Button 
+            title="Continue" 
+            onPress={() => navigation.navigate('PhoneVerification')}
+            fullWidth
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -106,99 +112,68 @@ const CommunityPrinciplesScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#FFFFFF',
   },
   
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 140,
   },
 
   // ===== CARD CONTAINER =====
   cardContainer: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    paddingVertical: 24,
-    paddingHorizontal: 20,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    borderColor: '#E8EAED',
   },
 
   pageTitle: {
-    fontSize: 22,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 16,
-    lineHeight: 28,
   },
 
   divider: {
-    height: 1,
     backgroundColor: '#E8EAED',
-    marginVertical: 16,
   },
 
   // ===== PRINCIPLES LIST =====
   listContainer: {
-    marginVertical: 8,
+    width: '100%',
   },
 
   principleItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 20,
   },
 
   iconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#F5F1ED',
+    backgroundColor: '#FFF1F2',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
     flexShrink: 0,
-  },
-  iconImage: {
-    width: 36,
-    height: 36,
-    resizeMode: 'contain',
   },
 
   textContainer: {
     flex: 1,
-    paddingTop: 4,
   },
 
   itemTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#2C3E50',
-    marginBottom: 4,
-    lineHeight: 24,
   },
 
   itemDescription: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#666666',
-    lineHeight: 20,
   },
 
   // ===== FOOTER TEXT =====
   footerText: {
-    fontSize: 14,
     fontWeight: '400',
-    color: '#999999',
+    color: '#9CA3AF',
     textAlign: 'center',
     fontStyle: 'italic',
-    lineHeight: 20,
   },
 
   // ===== FOOTER BUTTON =====
@@ -207,11 +182,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    paddingBottom: 24,
-    backgroundColor: '#F8F9FA',
-    borderTopWidth: 1,
+    backgroundColor: '#FFFFFF',
     borderTopColor: '#E8EAED',
   },
 });

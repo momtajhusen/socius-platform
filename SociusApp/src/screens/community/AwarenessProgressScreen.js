@@ -1,10 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Button from '../../components/common/Button';
 import Header from '../../components/common/Header';
+import { useResponsive } from '../../utils/responsive';
 
 const AwarenessProgressScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const handleBackHome = () => navigation.navigate('Home');
 
   const steps = [
@@ -19,38 +22,66 @@ const AwarenessProgressScreen = ({ navigation }) => {
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: scale(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.progressHero}>
-          <View style={styles.stepBadge}>
-            <Icon name="radar" size={28} color="#DC5C69" />
-          </View>
-          <Text style={styles.title}>Awareness Progress</Text>
-          <Text style={styles.subtitle}>Understanding how your request is visible locally.</Text>
-        </View>
-
-        <View style={styles.stepCard}>
-          {steps.map((t, i) => (
-            <View key={i} style={styles.stepRow}>
-              <Icon name="check-circle" size={18} color="#5A6F7D" />
-              <Text style={styles.stepText}>{t}</Text>
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, { alignItems: 'center' }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth }}>
+          <View style={[styles.progressHero, { marginBottom: vscale(16) }]}>
+            <View style={[styles.stepBadge, { 
+              width: scale(60), 
+              height: scale(60), 
+              borderRadius: scale(30),
+              marginBottom: vscale(8),
+              shadowRadius: scale(10),
+              elevation: scale(6)
+            }]}>
+              <Icon name="radar" size={scale(28)} color="#DC5C69" />
             </View>
-          ))}
-        </View>
+            <Text style={[styles.title, { fontSize: ms(22), marginBottom: vscale(6) }]}>Awareness Progress</Text>
+            <Text style={[styles.subtitle, { fontSize: ms(14), marginBottom: vscale(12) }]}>Understanding how your request is visible locally.</Text>
+          </View>
 
-        <View style={styles.infoBox}>
-          <Icon name="information" size={20} color="#999999" />
-          <Text style={styles.infoText}>
-            Socius uses location only during active requests. Nothing is stored publicly.
-          </Text>
-        </View>
+          <View style={[styles.stepCard, { 
+            borderRadius: scale(18),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(18),
+            paddingVertical: vscale(16),
+            marginBottom: vscale(16),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            {steps.map((t, i) => (
+              <View key={i} style={[styles.stepRow, { gap: spacing(8), marginBottom: vscale(8) }]}>
+                <Icon name="check-circle" size={scale(18)} color="#5A6F7D" />
+                <Text style={[styles.stepText, { fontSize: ms(14), lineHeight: ms(20) }]}>{t}</Text>
+              </View>
+            ))}
+          </View>
 
-        <Button title="Back to Home" onPress={handleBackHome} fullWidth />
+          <View style={[styles.infoBox, { 
+            gap: spacing(10), 
+            borderRadius: scale(16),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(16),
+            paddingVertical: vscale(14),
+            marginBottom: vscale(20)
+          }]}>
+            <Icon name="information" size={scale(20)} color="#999999" />
+            <Text style={[styles.infoText, { fontSize: ms(14), lineHeight: ms(22) }]}>
+              Socius uses location only during active requests. Nothing is stored publicly.
+            </Text>
+          </View>
+
+          <Button title="Back to Home" onPress={handleBackHome} fullWidth />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -63,85 +94,50 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    alignItems: 'stretch',
   },
   progressHero: {
     alignItems: 'center',
-    marginBottom: 16,
   },
   stepBadge: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
     backgroundColor: '#FFF0F2',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
     shadowColor: '#DC5C69',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 6,
   },
   title: {
-    fontSize: 22,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 14,
     color: '#666666',
     textAlign: 'center',
-    marginBottom: 12,
   },
   stepCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 1,
     borderColor: '#E8EAED',
-    paddingHorizontal: 18,
-    paddingVertical: 16,
-    marginBottom: 16,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
   },
   stepRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 8,
-    marginBottom: 8,
   },
   stepText: {
     flex: 1,
-    fontSize: 14,
     color: '#2C3E50',
-    lineHeight: 20,
   },
   infoBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
     backgroundColor: '#F9F9F9',
-    borderRadius: 16,
-    borderWidth: 1,
     borderColor: '#E8EAED',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 20,
   },
   infoText: {
     flex: 1,
-    fontSize: 14,
     color: '#2C3E50',
-    lineHeight: 22,
   },
 });
 

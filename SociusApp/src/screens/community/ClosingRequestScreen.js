@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Button from '../../components/common/Button';
 import Header from '../../components/common/Header';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useResponsive } from '../../utils/responsive';
 
 const ClosingRequestScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   const [resolved, setResolved] = useState(null);
   const [accountReturned, setAccountReturned] = useState(false);
   const [needMoreTime, setNeedMoreTime] = useState(false);
@@ -23,122 +26,172 @@ const ClosingRequestScreen = ({ navigation }) => {
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: scale(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={styles.pageTitle}>Closing This Request</Text>
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, { alignItems: 'center' }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth }}>
+          <Text style={[styles.pageTitle, { fontSize: ms(16), marginBottom: vscale(12) }]}>Closing This Request</Text>
 
-        <View style={styles.statusCard}>
-          <View style={styles.statusTop}>
-            <LinearGradient
-              colors={['#EEF2F6', '#E5EAEE']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.statusCircleLg}
-            />
-          </View>
-          <Text style={styles.statusTitle}>This request is being closed.</Text>
-          <Text style={styles.statusSubtitle}>Thanks for keeping things calm and respectful.</Text>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionHeading}>Was this resolved?</Text>
-          <View style={styles.rowButtons}>
-            <Button
-              title="Yes, it’s resolved"
-              onPress={() => setResolved(true)}
-              variant="gradient"
-              size="large"
-              fullWidth={false}
-              style={[styles.halfButton, resolved === true && {}]}
-            />
-            <Button
-              title="No, I’m stepping away"
-              onPress={() => setResolved(false)}
-              variant="white"
-              size="large"
-              fullWidth={false}
-              style={styles.halfButton}
-            />
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionHeading}>Accountability</Text>
-          <TouchableOpacity
-            style={styles.checkboxRow}
-            onPress={() => setAccountReturned(!accountReturned)}
-            activeOpacity={0.85}
-          >
-            <View style={[styles.checkbox, accountReturned && styles.checkboxChecked]}>
-              {accountReturned && <Icon name="check" size={16} color="#FFFFFF" />}
+          <View style={[styles.statusCard, { 
+            borderRadius: scale(18),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(18),
+            paddingVertical: vscale(16),
+            marginBottom: vscale(14),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <View style={[styles.statusTop, { marginBottom: vscale(10) }]}>
+              <LinearGradient
+                colors={['#EEF2F6', '#E5EAEE']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.statusCircleLg, { width: scale(72), height: scale(72), borderRadius: scale(36) }]}
+              />
             </View>
-            <Text style={styles.checkboxText}>Returned / completed as agreed</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.checkboxRow}
-            onPress={() => setNeedMoreTime(!needMoreTime)}
-            activeOpacity={0.85}
-          >
-            <View style={[styles.checkbox, needMoreTime && styles.checkboxChecked]}>
-              {needMoreTime && <Icon name="check" size={16} color="#FFFFFF" />}
+            <Text style={[styles.statusTitle, { fontSize: ms(16), marginBottom: vscale(6) }]}>This request is being closed.</Text>
+            <Text style={[styles.statusSubtitle, { fontSize: ms(14) }]}>Thanks for keeping things calm and respectful.</Text>
+          </View>
+
+          <View style={[styles.section, { marginBottom: vscale(14) }]}>
+            <Text style={[styles.sectionHeading, { fontSize: ms(14), marginBottom: vscale(10) }]}>Was this resolved?</Text>
+            <View style={[styles.rowButtons, { gap: spacing(10) }]}>
+              <Button
+                title="Yes, it’s resolved"
+                onPress={() => setResolved(true)}
+                variant="gradient"
+                size="large"
+                fullWidth={false}
+                style={[styles.halfButton, resolved === true && {}]}
+              />
+              <Button
+                title="No, I’m stepping away"
+                onPress={() => setResolved(false)}
+                variant="white"
+                size="large"
+                fullWidth={false}
+                style={styles.halfButton}
+              />
             </View>
-            <Text style={styles.checkboxText}>Needed more time</Text>
-          </TouchableOpacity>
-          <Text style={styles.helperText}>This helps build trust for future requests.</Text>
-        </View>
+          </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionHeading}>How did this go?</Text>
-          <View style={styles.reactionPill}>
+          <View style={[styles.section, { marginBottom: vscale(14) }]}>
+            <Text style={[styles.sectionHeading, { fontSize: ms(14), marginBottom: vscale(10) }]}>Accountability</Text>
             <TouchableOpacity
-              style={[styles.reactionItem, reaction === 'good' && styles.reactionSelected]}
-              onPress={() => setReaction('good')}
+              style={[styles.checkboxRow, { marginBottom: vscale(8) }]}
+              onPress={() => setAccountReturned(!accountReturned)}
               activeOpacity={0.85}
             >
-              <Icon name="thumb-up" size={22} color={reaction === 'good' ? '#DC5C69' : '#5A6F7D'} />
+              <View style={[styles.checkbox, { 
+                width: scale(22), 
+                height: scale(22), 
+                borderRadius: scale(6),
+                borderWidth: scale(1),
+                marginRight: spacing(10)
+              }, accountReturned && styles.checkboxChecked]}>
+                {accountReturned && <Icon name="check" size={scale(16)} color="#FFFFFF" />}
+              </View>
+              <Text style={[styles.checkboxText, { fontSize: ms(14) }]}>Returned / completed as agreed</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.reactionItem, reaction === 'neutral' && styles.reactionSelected]}
-              onPress={() => setReaction('neutral')}
+              style={[styles.checkboxRow, { marginBottom: vscale(8) }]}
+              onPress={() => setNeedMoreTime(!needMoreTime)}
               activeOpacity={0.85}
             >
-              <Icon name="emoticon-outline" size={22} color={reaction === 'neutral' ? '#DC5C69' : '#5A6F7D'} />
+              <View style={[styles.checkbox, { 
+                width: scale(22), 
+                height: scale(22), 
+                borderRadius: scale(6),
+                borderWidth: scale(1),
+                marginRight: spacing(10)
+              }, needMoreTime && styles.checkboxChecked]}>
+                {needMoreTime && <Icon name="check" size={scale(16)} color="#FFFFFF" />}
+              </View>
+              <Text style={[styles.checkboxText, { fontSize: ms(14) }]}>Needed more time</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.reactionItem, reaction === 'alert' && styles.reactionSelected]}
-              onPress={() => setReaction('alert')}
-              activeOpacity={0.85}
-            >
-              <Icon name="alert-circle-outline" size={22} color={reaction === 'alert' ? '#DC5C69' : '#5A6F7D'} />
+            <Text style={[styles.helperText, { fontSize: ms(12), marginTop: vscale(6) }]}>This helps build trust for future requests.</Text>
+          </View>
+
+          <View style={[styles.section, { marginBottom: vscale(14) }]}>
+            <Text style={[styles.sectionHeading, { fontSize: ms(14), marginBottom: vscale(10) }]}>How did this go?</Text>
+            <View style={[styles.reactionPill, { 
+              borderRadius: scale(28),
+              borderWidth: scale(1),
+              paddingHorizontal: spacing(16),
+              paddingVertical: vscale(8),
+              marginBottom: vscale(8),
+              shadowOffset: { width: 0, height: vscale(2) },
+              shadowRadius: scale(6),
+              elevation: scale(2)
+            }]}>
+              <TouchableOpacity
+                style={[styles.reactionItem, { width: scale(44), height: scale(44), borderRadius: scale(22) }, reaction === 'good' && styles.reactionSelected]}
+                onPress={() => setReaction('good')}
+                activeOpacity={0.85}
+              >
+                <Icon name="thumb-up" size={scale(22)} color={reaction === 'good' ? '#DC5C69' : '#5A6F7D'} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.reactionItem, { width: scale(44), height: scale(44), borderRadius: scale(22) }, reaction === 'neutral' && styles.reactionSelected]}
+                onPress={() => setReaction('neutral')}
+                activeOpacity={0.85}
+              >
+                <Icon name="emoticon-outline" size={scale(22)} color={reaction === 'neutral' ? '#DC5C69' : '#5A6F7D'} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.reactionItem, { width: scale(44), height: scale(44), borderRadius: scale(22) }, reaction === 'alert' && styles.reactionSelected]}
+                onPress={() => setReaction('alert')}
+                activeOpacity={0.85}
+              >
+                <Icon name="alert-circle-outline" size={scale(22)} color={reaction === 'alert' ? '#DC5C69' : '#5A6F7D'} />
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity style={[styles.linkRow, { gap: spacing(4) }]} onPress={handleReportConcern} activeOpacity={0.85}>
+              <Text style={[styles.linkText, { fontSize: ms(14) }]}>Report a Concern</Text>
+              <Icon name="chevron-right" size={scale(20)} color="#DC5C69" />
             </TouchableOpacity>
           </View>
-          <TouchableOpacity style={styles.linkRow} onPress={handleReportConcern} activeOpacity={0.85}>
-            <Text style={styles.linkText}>Report a Concern</Text>
-            <Icon name="chevron-right" size={20} color="#DC5C69" />
-          </TouchableOpacity>
-        </View>
 
-        <View style={styles.noticeCard}>
-          <View style={styles.noticeIcon}>
-            <Text style={styles.noticeIndex}>1</Text>
+          <View style={[styles.noticeCard, { 
+            borderRadius: scale(18),
+            borderWidth: scale(1),
+            paddingHorizontal: spacing(18),
+            paddingVertical: vscale(12),
+            marginBottom: vscale(16),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <View style={[styles.noticeIcon, { 
+              width: scale(28), 
+              height: scale(28), 
+              borderRadius: scale(14),
+              marginRight: spacing(10)
+            }]}>
+              <Text style={[styles.noticeIndex, { fontSize: ms(14) }]}>1</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.noticeText, { fontSize: ms(14), lineHeight: ms(20) }]}>
+                Details from this request will no longer be visible. Location sharing ends now.
+              </Text>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.noticeText}>
-              Details from this request will no longer be visible. Location sharing ends now.
+
+          <Button title="Done" onPress={handleDone} variant="gradient" size="large" fullWidth />
+          <View style={[styles.footerNote, { marginTop: vscale(8) }]}>
+            <Text style={[styles.footerNoteText, { fontSize: ms(12) }]}>
+              Participation is voluntary. Thank you for being part of your community.
             </Text>
           </View>
-        </View>
-
-        <Button title="Done" onPress={handleDone} variant="gradient" size="large" fullWidth />
-        <View style={styles.footerNote}>
-          <Text style={styles.footerNoteText}>
-            Participation is voluntary. Thank you for being part of your community.
-          </Text>
+          <View style={{ height: vscale(20) }} />
         </View>
       </ScrollView>
     </SafeAreaView>

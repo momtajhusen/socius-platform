@@ -27,6 +27,12 @@ import ProfileReviewScreen from '../screens/onboarding/ProfileReviewScreen';
 import RequestReviewScreen from '../screens/onboarding/RequestReviewScreen';
 import VerificationAttentionScreen from '../screens/onboarding/VerificationAttentionScreen';
 
+// ==================== LEGAL / POLICY SCREENS ====================
+import TermsOfUseScreen from '../screens/legal/TermsOfUseScreen';
+import PrivacyPolicyScreen from '../screens/legal/PrivacyPolicyScreen';
+import CommunityGuidelinesScreen from '../screens/legal/CommunityGuidelinesScreen';
+import VolunteerCodeOfConductScreen from '../screens/legal/VolunteerCodeOfConductScreen';
+
 // ==================== FIRST TIME USER SCREENS (5) ====================
 import AvailabilityScreen from '../screens/firstTime/AvailabilityScreen';
 import AvailabilityRolesScreen from '../screens/firstTime/AvailabilityRolesScreen';
@@ -124,18 +130,15 @@ const Stack = createNativeStackNavigator();
 const StackNavigator = () => {
   return (
     <Stack.Navigator
+      initialRouteName="Splash"
       screenOptions={{
         headerShown: false,
         animation: 'slide_from_right',
         contentStyle: { backgroundColor: '#FFFFFF' },
       }}
     >
-      {/* ==================== SPLASH & ONBOARDING ==================== */}
-      <Stack.Screen 
-        name="Splash" 
-        component={SplashScreen}
-        options={{ animation: 'fade' }}
-      />
+      {/* ==================== ONBOARDING ==================== */}
+      <Stack.Screen name="Splash" component={SplashScreen} />
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
       <Stack.Screen name="WhatSociusIs" component={WhatSociusIsScreen} />
       <Stack.Screen name="WhatSociusIsNot" component={WhatSociusIsNotScreen} />
@@ -144,6 +147,10 @@ const StackNavigator = () => {
       <Stack.Screen name="ParticipationChoice" component={ParticipationChoiceScreen} />
       <Stack.Screen name="IdentityVerification" component={IdentityVerificationScreen} />
       <Stack.Screen name="BeforeContinue" component={BeforeContinueScreen} />
+      <Stack.Screen name="TermsOfUse" component={TermsOfUseScreen} />
+      <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
+      <Stack.Screen name="CommunityGuidelines" component={CommunityGuidelinesScreen} />
+      <Stack.Screen name="VolunteerCodeOfConduct" component={VolunteerCodeOfConductScreen} />
       <Stack.Screen name="Subscription" component={SubscriptionScreen} />
       <Stack.Screen name="ProfileReview" component={ProfileReviewScreen} />
       <Stack.Screen name="RequestReview" component={RequestReviewScreen} />

@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useResponsive } from '../../utils/responsive';
 import Button from '../../components/common/Button';
 import Header from '../../components/common/Header';
 
@@ -12,6 +14,7 @@ const WhatSociusIsNotScreen = ({ navigation }) => {
     'Socius does not ask anyone to intervene'
   ];
 
+  const { contentWidth, titleFont, bodyFont, smallFont, scale, vscale, spacing, height } = useResponsive();
   return (
     <SafeAreaView style={styles.container}>
       <Header 
@@ -21,45 +24,57 @@ const WhatSociusIsNotScreen = ({ navigation }) => {
       />
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(20), paddingTop: vscale(10), paddingBottom: vscale(120) }]}
         showsVerticalScrollIndicator={false}
       >
+        <View style={{ alignItems: 'center', width: '100%', flex: 1, justifyContent: height > 700 ? 'center' : 'flex-start' }}>
+          {/* Main Card */}
+          <View style={[styles.card, { 
+            width: contentWidth, 
+            paddingVertical: vscale(24), 
+            paddingHorizontal: spacing(20), 
+            borderRadius: scale(24),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(8),
+            elevation: scale(3)
+          }]}>
+            {/* Card Title */}
+            <Text style={[styles.sectionTitle, { fontSize: titleFont(22), marginBottom: vscale(12) }]}>What Socius is NOT</Text>
+            
+            {/* Divider */}
+            <View style={[styles.divider, { marginVertical: vscale(12), height: scale(1) }]} />
 
-        {/* Main Card */}
-        <View style={styles.card}>
-          {/* Card Title */}
-          <Text style={styles.sectionTitle}>What Socius is NOT</Text>
-          
-          {/* Divider */}
-          <View style={styles.divider} />
+            {/* Items Container */}
+            <View style={[styles.itemsContainer, { marginVertical: vscale(4) }]}>
+              {notItems.map((item, index) => (
+                <View key={index} style={[styles.bulletItem, { marginBottom: vscale(12), paddingVertical: vscale(2) }]}>
+                  <View style={[styles.bulletDot, { width: scale(8), height: scale(8), borderRadius: scale(4), marginTop: vscale(6), marginRight: scale(12) }]} />
+                  <Text style={[styles.bulletText, { fontSize: bodyFont(15), lineHeight: bodyFont(22) }]}>{item}</Text>
+                </View>
+              ))}
+            </View>
 
-          {/* Items Container */}
-          <View style={styles.itemsContainer}>
-            {notItems.map((item, index) => (
-              <View key={index} style={styles.bulletItem}>
-                <View style={styles.bulletDot} />
-                <Text style={styles.bulletText}>{item}</Text>
-              </View>
-            ))}
+            {/* Divider */}
+            <View style={[styles.divider, { marginVertical: vscale(12), height: scale(1) }]} />
+
+            {/* Disclaimer Text */}
+            <Text style={[styles.disclaimer, { fontSize: smallFont(13), lineHeight: smallFont(18) }] }>
+              All participation is voluntary {'\n'} and based on personal judgment.
+            </Text>
           </View>
-
-          {/* Divider */}
-          <View style={styles.divider} />
-
-          {/* Disclaimer Text */}
-          <Text style={styles.disclaimer}>
-            All participation is voluntary and based on personal judgment.
-          </Text>
         </View>
       </ScrollView>
 
       {/* Footer Button */}
-      <View style={styles.footer}>
-        <Button 
-          title="I Understand" 
-          onPress={() => navigation.navigate('Principles')}
-          fullWidth
-        />
+      <View style={[styles.footer, { paddingHorizontal: spacing(20), paddingVertical: vscale(12), paddingBottom: vscale(24), borderTopWidth: scale(1) }]}>
+        <View style={{ width: contentWidth, alignSelf: 'center' }}>
+          <Button 
+            title="I Understand" 
+            onPress={() => navigation.navigate('Principles')}
+            fullWidth
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -73,117 +88,51 @@ const styles = StyleSheet.create({
   
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 140,
-  },
-  
-  // ===== HEADER SECTION =====
-  headerSection: {
-    alignItems: 'center',
-    marginBottom: 32,
-    marginTop: 8,
-  },
-  
-  logoContainer: {
-    position: 'relative',
-    width: 60,
-    height: 40,
-    marginBottom: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  
-  logoDot1: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#DC5C69',
-  },
-  
-  logoDot2: {
-    position: 'absolute',
-    left: 18,
-    top: 2,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#E8A8AC',
-  },
-  
-  mainTitle: {
-    fontSize: 28,
-    fontWeight: '600',
-    color: '#2C3E50',
   },
 
   // ===== CARD SECTION =====
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    paddingVertical: 28,
-    paddingHorizontal: 24,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    borderColor: '#E8EAED',
   },
   
   sectionTitle: {
-    fontSize: 24,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 16,
   },
   
   divider: {
-    height: 1,
     backgroundColor: '#E8EAED',
-    marginVertical: 16,
   },
 
   // ===== ITEMS SECTION =====
   itemsContainer: {
-    marginVertical: 8,
   },
   
   bulletItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 16,
-    paddingVertical: 4,
   },
   
   bulletDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
     backgroundColor: '#DC5C69',
-    marginTop: 8,
-    marginRight: 16,
     flexShrink: 0,
   },
   
   bulletText: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#2C3E50',
-    lineHeight: 24,
     flex: 1,
   },
 
   // ===== DISCLAIMER =====
   disclaimer: {
-    fontSize: 14,
     fontWeight: '400',
     color: '#999999',
     textAlign: 'center',
-    lineHeight: 20,
   },
 
   // ===== FOOTER SECTION =====
@@ -192,11 +141,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    paddingBottom: 24,
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
     borderTopColor: '#E8EAED',
   },
 });

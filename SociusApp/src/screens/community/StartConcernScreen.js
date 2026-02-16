@@ -1,96 +1,85 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
+import { useResponsive } from '../../utils/responsive';
 
 const StartConcernScreen = ({ navigation }) => {
-  const reasons = [
-    { id: 1, label: 'Felt unsafe', color: '#D84D42' },
-    { id: 2, label: 'Boundary crossed', color: '#5A6F7D' },
-    { id: 3, label: 'Misuse of request', color: '#8B6F47' },
-    { id: 4, label: 'False or misleading information', color: '#5A6F7D' },
-    { id: 5, label: 'Other', color: '#5A6F7D' },
-  ];
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
 
-  const [selectedReason, setSelectedReason] = useState(1);
-  const [details, setDetails] = useState('');
-  const maxChars = 500;
-
-  const handleSubmit = () => {
-    navigation.goBack();
-  };
+  const handleOpenReport = () => navigation.navigate('ReportConcern');
 
   return (
     <SafeAreaView style={styles.container}>
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: spacing(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={styles.pageTitle}>Report a Concern</Text>
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, {
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(20),
+          paddingBottom: vscale(60),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth }}>
+          <Text style={[styles.pageTitle, { fontSize: ms(22), marginBottom: vscale(8) }]}>Community Awareness</Text>
+          <Text style={[styles.pageSubtitle, { fontSize: ms(14), marginBottom: vscale(24) }]}>Help others stay informed about your local area.</Text>
 
-        <View style={styles.infoCard}>
-          <View style={styles.infoTopRow}>
-            <View style={[styles.infoIconCircle, { backgroundColor: '#E7EFFC' }]}>
-              <Icon name="information" size={18} color="#4A6FA5" />
+          <View style={[styles.infoCard, { 
+            borderRadius: scale(16),
+            padding: spacing(20),
+            marginBottom: vscale(24),
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <View style={[styles.infoIcon, { width: scale(48), height: scale(48), borderRadius: scale(24), marginBottom: vscale(16) }]}>
+              <Icon name="alert-circle-outline" size={scale(28)} color="#007AFF" />
             </View>
-            <Text style={styles.infoTitle}>Reports are reviewed after incidents, not in real time.</Text>
+            <Text style={[styles.infoTitle, { fontSize: ms(18), marginBottom: vscale(8) }]}>Share a Concern</Text>
+            <Text style={[styles.infoDescription, { fontSize: ms(14), lineHeight: vscale(20) }]}>
+              Reporting a concern helps people nearby stay alert. Your specific location is shared only with people you trust.
+            </Text>
           </View>
-          <Text style={styles.infoSubtitle}>This helps keep the community safe and fair.</Text>
-        </View>
 
-        <Text style={styles.sectionTitle}>What best describes the concern?</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsHorizontal}>
-          {reasons.map((r) => (
-            <TouchableOpacity
-              key={r.id}
-              style={[styles.chip, styles.chipWide, selectedReason === r.id && styles.chipActive]}
-              onPress={() => setSelectedReason(r.id)}
-              activeOpacity={0.85}
-            >
-              <Text style={[styles.chipText, selectedReason === r.id && styles.chipTextActive]}>{r.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        <View style={styles.textAreaCard}>
-          <TextInput
-            style={styles.textArea}
-            multiline
-            numberOfLines={6}
-            placeholder="Add details (optional)"
-            value={details}
-            onChangeText={setDetails}
-            maxLength={maxChars}
-          />
-          <Text style={styles.charCount}>{`${details.length} / ${maxChars}`}</Text>
-        </View>
-
-        <View style={styles.infoCard}>
-          <View style={styles.infoTopRow}>
-            <View style={[styles.infoIconCircle, { backgroundColor: '#F1F5F9' }]}>
-              <Icon name="account" size={18} color="#5A6F7D" />
+          <View style={[styles.guidelines, { marginBottom: vscale(32) }]}>
+            <Text style={[styles.guidelinesTitle, { fontSize: ms(16), marginBottom: vscale(12) }]}>Community Guidelines</Text>
+            <View style={[styles.guidelineRow, { marginBottom: vscale(10) }]}>
+              <Icon name="check-circle-outline" size={scale(18)} color="#34C759" />
+              <Text style={[styles.guidelineText, { fontSize: ms(14), marginLeft: spacing(10) }]}>Be specific about the concern</Text>
             </View>
-            <Text style={styles.infoTitle}>Reports are handled by humans.</Text>
+            <View style={[styles.guidelineRow, { marginBottom: vscale(10) }]}>
+              <Icon name="check-circle-outline" size={scale(18)} color="#34C759" />
+              <Text style={[styles.guidelineText, { fontSize: ms(14), marginLeft: spacing(10) }]}>Respect others' privacy</Text>
+            </View>
+            <View style={styles.guidelineRow}>
+              <Icon name="check-circle-outline" size={scale(18)} color="#34C759" />
+              <Text style={[styles.guidelineText, { fontSize: ms(14), marginLeft: spacing(10) }]}>Use emergency services for immediate danger</Text>
+            </View>
           </View>
-          <Text style={styles.infoSubtitle}>Submitting a report does not automatically penalize anyone.</Text>
-        </View>
 
-        <Text style={styles.footerNote}>Misuse of reporting may limit access.</Text>
+          <TouchableOpacity 
+            style={[styles.primaryButton, { 
+              height: vscale(56),
+              borderRadius: scale(12)
+            }]} 
+            onPress={handleOpenReport}
+          >
+            <Text style={[styles.primaryButtonText, { fontSize: ms(16) }]}>Start Awareness Report</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
-
-      <View style={styles.footer}>
-        <Button title="Submit Report" onPress={handleSubmit} variant="gradient" size="large" fullWidth />
-        <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.85} style={styles.cancelWrap}>
-          <Text style={styles.cancelText}>Cancel</Text>
-        </TouchableOpacity>
-      </View>
     </SafeAreaView>
   );
 };
@@ -102,150 +91,58 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    alignItems: 'stretch',
   },
   pageTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#2C3E50',
-    textAlign: 'center',
-    marginBottom: 12,
+    fontFamily: 'Inter-Bold',
+    color: '#1A1C1E',
+  },
+  pageSubtitle: {
+    fontFamily: 'Inter-Regular',
+    color: '#6C757D',
   },
   infoCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 0,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginBottom: 14,
-    shadowColor: '#8B3A36',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
-    elevation: 6,
+    backgroundColor: '#F8F9FA',
+    borderColor: '#E9ECEF',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
   },
-  infoTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 6,
-  },
-  infoIconCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
+  infoIcon: {
+    backgroundColor: '#E1F0FF',
     justifyContent: 'center',
+    alignItems: 'center',
   },
   infoTitle: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2C3E50',
+    fontFamily: 'Inter-Bold',
+    color: '#1A1C1E',
   },
-  infoSubtitle: {
-    fontSize: 14,
-    color: '#2C3E50',
+  infoDescription: {
+    fontFamily: 'Inter-Regular',
+    color: '#495057',
   },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2C3E50',
-    marginBottom: 8,
+  guidelines: {
+    width: '100%',
   },
-  chipsRow: {
+  guidelinesTitle: {
+    fontFamily: 'Inter-SemiBold',
+    color: '#1A1C1E',
+  },
+  guidelineRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 10,
   },
-  chipsHorizontal: {
-    flexDirection: 'row',
+  guidelineText: {
+    fontFamily: 'Inter-Medium',
+    color: '#495057',
+  },
+  primaryButton: {
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: 10,
-    paddingBottom: 6,
+    width: '100%',
   },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: '#F5F5F5',
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-  },
-  chipWide: {
-    paddingHorizontal: 14,
-  },
-  chipActive: {
-    backgroundColor: '#E85555',
-    borderColor: '#D84D42',
-  },
-  chipText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2C3E50',
-  },
-  chipTextActive: {
+  primaryButtonText: {
+    fontFamily: 'Inter-Bold',
     color: '#FFFFFF',
-  },
-  textAreaCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    marginBottom: 14,
-  },
-  textAreaLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#2C3E50',
-    marginBottom: 8,
-  },
-  textArea: {
-    minHeight: 120,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#2C3E50',
-    textAlignVertical: 'top',
-    backgroundColor: '#FFFFFF',
-  },
-  charCount: {
-    textAlign: 'right',
-    fontSize: 12,
-    color: '#666666',
-    marginTop: 6,
-  },
-  cancelWrap: {
-    alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  cancelText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#666666',
-  },
-  footerNote: {
-    fontSize: 12,
-    color: '#666666',
-    textAlign: 'center',
-  },
-  footer: {
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 16,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderTopColor: '#E8EAED',
   },
 });
 

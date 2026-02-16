@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
+import Table from '../components/common/Table';
 
 // Mock Data matching the screenshot
 const initialRequests = [
@@ -21,12 +22,16 @@ const VerificationQueuePage = () => {
   const [statusFilter, setStatusFilter] = useState('Pending');
   const [dateFilter, setDateFilter] = useState('Today');
   const [isLoading, setIsLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   const handleFilterChange = async (setter, value) => {
     setIsLoading(true);
     await new Promise(resolve => setTimeout(resolve, 800));
     setter(value);
     setIsLoading(false);
+    setCurrentPage(1);
   };
 
   // Simple filter component to match the text-based design
@@ -54,6 +59,54 @@ const VerificationQueuePage = () => {
       </div>
     </div>
   );
+
+  const columns = [
+    { header: 'User ID', accessor: 'id', className: 'font-medium text-gray-900 dark:text-white' },
+    { header: 'Role Requested', accessor: 'role', className: 'text-gray-700 dark:text-gray-300' },
+    { header: 'Submitted On', accessor: 'submittedOn', className: 'text-gray-700 dark:text-gray-300' },
+    { header: 'Status', accessor: 'status', className: 'text-gray-700 dark:text-gray-300' },
+    {
+        header: 'Action',
+        accessor: 'action',
+        className: 'text-center',
+        render: (row) => (
+            <Button
+                variant="secondary"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/verification/${row.id}`);
+                }}
+                className="px-4 py-1 text-sm shadow-sm"
+            >
+                Review
+            </Button>
+        )
+    }
+  ];
+
+  const filteredData = useMemo(() => {
+    return initialRequests.filter(item => {
+      const matchesSearch = 
+        item.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.status.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchesStatus = statusFilter === 'Pending' ? item.status === 'Pending' : 
+                           statusFilter === 'Approved' ? item.status === 'Approved' :
+                           statusFilter === 'Rejected' ? item.status === 'Rejected' : true;
+      
+      // Mock date filter logic
+      // In a real app, this would compare timestamps
+      const matchesDate = true; 
+
+      return matchesSearch && matchesStatus && matchesDate;
+    });
+  }, [searchTerm, statusFilter, dateFilter]);
+
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredData.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredData, currentPage]);
 
   return (
     <motion.div 
@@ -107,69 +160,24 @@ const VerificationQueuePage = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
       >
-        <Card className="overflow-hidden p-0 border-0 relative">
-          {isLoading && (
-            <div className="absolute inset-0 bg-white/50 dark:bg-gray-800/50 z-10 flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-white"></div>
-            </div>
-          )}
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-100 dark:bg-gray-700/50">
-                <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider">
-                    User ID
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider">
-                    Role Requested
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider">
-                    Submitted On
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-center text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {initialRequests.map((request, index) => (
-                  <motion.tr 
-                    key={request.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 + index * 0.05 }}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                      {request.id}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
-                      {request.role}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
-                      {request.submittedOn}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
-                      {request.status}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
-                      <Button 
-                        variant="secondary"
-                        onClick={() => navigate(`/verification/${request.id}`)}
-                        className="px-4 py-1 text-sm shadow-sm"
-                      >
-                        Review
-                      </Button>
-                    </td>
-                  </motion.tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <Table
+            data={paginatedData}
+            columns={columns}
+            isLoading={isLoading}
+            onSearch={(value) => {
+                setSearchTerm(value);
+                setCurrentPage(1);
+            }}
+            searchPlaceholder="Search verification requests..."
+            pagination={{
+                currentPage,
+                totalPages: Math.ceil(filteredData.length / itemsPerPage),
+                totalItems: filteredData.length,
+                itemsPerPage
+            }}
+            onPageChange={setCurrentPage}
+            onRowClick={(row) => navigate(`/verification/${row.id}`)}
+        />
       </motion.div>
 
       {/* Footer Disclaimer */}

@@ -18,7 +18,10 @@ const EmergencyContactedScreen = ({ navigation }) => {
   ];
 
   const handleReturnHome = () => {
-    navigation.replace('HomeScreen');
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
+    });
   };
 
   return (

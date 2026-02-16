@@ -1,61 +1,65 @@
 import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
-import Button from '../../components/common/Button';
+import { useResponsive } from '../../utils/responsive';
 
 const StatusSharedScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
+
+  const handleGoHome = () => navigation.navigate('Home');
+
   return (
     <SafeAreaView style={styles.container}>
       <Header 
         onBackPress={() => navigation.goBack()}
         rightComponent={
-          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}>
-            <Icon name="cog" size={24} color="#999999" />
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: spacing(8) }}>
+            <Icon name="cog" size={scale(24)} color="#999999" />
           </TouchableOpacity>
         }
-        style={{ borderBottomWidth: 1, borderBottomColor: '#E8EAED' }}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.statusCard}>
-          <View style={styles.radarWrap}>
-            <View style={[styles.radarRing, { width: 72, height: 72, borderRadius: 36, opacity: 0.25 }]} />
-            <View style={[styles.radarRing, { width: 52, height: 52, borderRadius: 26, opacity: 0.35 }]} />
-            <View style={[styles.radarRing, { width: 34, height: 34, borderRadius: 17, opacity: 0.45 }]} />
-            <View style={styles.radarDot} />
+      <ScrollView 
+        contentContainerStyle={[styles.scroll, {
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(40),
+          paddingBottom: vscale(60),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth, alignItems: 'center' }}>
+          <View style={[styles.successIcon, { width: scale(80), height: scale(80), borderRadius: scale(40), marginBottom: vscale(24) }]}>
+            <Icon name="check-circle" size={scale(60)} color="#34C759" />
           </View>
-          <Text style={styles.statusTitle}>Status Shared</Text>
-          <Text style={styles.statusSubtitle}>The requester has been informed that someone is nearby.</Text>
-        </View>
+          
+          <Text style={[styles.title, { fontSize: ms(24), marginBottom: vscale(12) }]}>Status Shared</Text>
+          <Text style={[styles.subtitle, { fontSize: ms(16), marginBottom: vscale(40) }]}>
+            Your community awareness update has been shared with people nearby.
+          </Text>
 
-        <View style={styles.centerTextBlock}>
-          <Text style={styles.centerLine}>This does not commit you to arrive.</Text>
-          <Text style={styles.centerLine}>You may step away at any time.</Text>
-          <Text style={styles.centerLine}>No response is expected.</Text>
-        </View>
-
-        <View style={styles.bulletCard}>
-          <View style={styles.bulletRow}>
-            <Icon name="circle" size={8} color="#9AA3AB" />
-            <Text style={styles.bulletText}>You remain anonymous until you choose otherwise.</Text>
+          <View style={[styles.infoCard, { 
+            borderRadius: scale(16),
+            padding: spacing(20),
+            marginBottom: vscale(40),
+            borderWidth: scale(1)
+          }]}>
+            <Text style={[styles.infoText, { fontSize: ms(14), lineHeight: vscale(22) }]}>
+              People in your local area will now see this update on their maps. This helps everyone stay informed and safe.
+            </Text>
           </View>
-          <View style={styles.bulletRow}>
-            <Icon name="circle" size={8} color="#9AA3AB" />
-            <Text style={styles.bulletText}>No location is shared beyond awareness.</Text>
-          </View>
-          <View style={styles.bulletRow}>
-            <Icon name="circle" size={8} color="#9AA3AB" />
-            <Text style={styles.bulletText}>The requester may still contact authorities.</Text>
-          </View>
-        </View>
 
-        <Button title="View Incident Details" onPress={() => navigation.navigate('MatchingMap')} variant="gradient" size="large" fullWidth />
-        <Button title="Step Away" onPress={() => navigation.navigate('SteppedAway')} variant="white" size="large" fullWidth />
-        <Button title="Set Not Available" onPress={() => navigation.navigate('Availability')} variant="white" size="large" fullWidth />
-
-        <View style={styles.footerNote}>
-          <Text style={styles.footerNoteText}>Socius shares information only.</Text>
-          <Text style={styles.footerNoteText}>All actions are voluntary and independent.</Text>
+          <TouchableOpacity 
+            style={[styles.primaryButton, { 
+              height: vscale(56),
+              borderRadius: scale(12)
+            }]} 
+            onPress={handleGoHome}
+          >
+            <Text style={[styles.primaryButtonText, { fontSize: ms(16) }]}>Back to Home</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -69,106 +73,41 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 60,
-    alignItems: 'stretch',
   },
-  statusCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    paddingHorizontal: 20,
-    paddingVertical: 18,
-    marginBottom: 16,
-    alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  radarWrap: {
-    width: 88,
-    height: 88,
-    alignItems: 'center',
+  successIcon: {
+    backgroundColor: '#EAF9EE',
     justifyContent: 'center',
-    marginBottom: 10,
-  },
-  radarRing: {
-    position: 'absolute',
-    borderWidth: 10,
-    borderColor: '#FF9FA4',
-    borderRadius: 999,
-  },
-  radarDot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#D84D42',
-    shadowColor: '#DC5C69',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 6,
-  },
-  statusTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#2C3E50',
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  statusSubtitle: {
-    fontSize: 14,
-    color: '#666666',
-    textAlign: 'center',
-  },
-  centerTextBlock: {
     alignItems: 'center',
-    marginBottom: 16,
   },
-  centerLine: {
-    fontSize: 14,
-    color: '#2C3E50',
+  title: {
+    fontFamily: 'Inter-Bold',
+    color: '#1A1C1E',
     textAlign: 'center',
-    marginBottom: 6,
   },
-  bulletCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E8EAED',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 16,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  bulletRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-  },
-  bulletText: {
-    flex: 1,
-    fontSize: 14,
-    color: '#2C3E50',
-    lineHeight: 20,
-  },
-  footerNote: {
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  footerNoteText: {
-    fontSize: 12,
-    color: '#999999',
+  subtitle: {
+    fontFamily: 'Inter-Regular',
+    color: '#495057',
     textAlign: 'center',
+  },
+  infoCard: {
+    backgroundColor: '#F8F9FA',
+    borderColor: '#E9ECEF',
+    width: '100%',
+  },
+  infoText: {
+    fontFamily: 'Inter-Medium',
+    color: '#495057',
+    textAlign: 'center',
+  },
+  primaryButton: {
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+  },
+  primaryButtonText: {
+    fontFamily: 'Inter-Bold',
+    color: '#FFFFFF',
   },
 });
 

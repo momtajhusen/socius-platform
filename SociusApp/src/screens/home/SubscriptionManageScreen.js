@@ -1,10 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useResponsive } from '../../utils/responsive';
 
 const SubscriptionManageScreen = () => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
   return (
     <View style={styles.container}>
-      <Text>SubscriptionManageScreen</Text>
+      <View style={{ width: contentWidth, alignSelf: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: ms(16) }}>SubscriptionManageScreen</Text>
+      </View>
     </View>
   );
 };

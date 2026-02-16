@@ -1,11 +1,11 @@
 import React from 'react';
+import { Image } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 // Tab Screens
 import HomeScreen from '../screens/home/HomeScreen';
-import PrepareScreen from '../screens/prepare/PrepareScreen';
+import PrepareStayReadyScreen from '../screens/home/PrepareStayReadyScreen';
 import CommunityScreen from '../screens/community/CommunityScreen';
 import ProfileScreen from '../screens/home/ProfileScreen';
 
@@ -48,20 +48,36 @@ const BottomTabNavigator = () => {
           fontWeight: '600',
           marginTop: 4,
         },
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName;
+        tabBarIcon: ({ focused }) => {
+          let iconSource;
 
           if (route.name === 'HomeTab') {
-            iconName = focused ? 'home' : 'home-outline';
+            iconSource = focused 
+              ? require('../assets/navigation_iocns/1.png') 
+              : require('../assets/navigation_iocns/5.png');
           } else if (route.name === 'PrepareTab') {
-            iconName = focused ? 'shield-check' : 'shield-check-outline';
+            iconSource = focused 
+              ? require('../assets/navigation_iocns/2.png') 
+              : require('../assets/navigation_iocns/6.png');
           } else if (route.name === 'CommunityTab') {
-            iconName = focused ? 'account-group' : 'account-group-outline';
+            iconSource = focused 
+              ? require('../assets/navigation_iocns/3.png') 
+              : require('../assets/navigation_iocns/7.png');
           } else if (route.name === 'ProfileTab') {
-            iconName = focused ? 'account' : 'account-outline';
+            iconSource = focused 
+              ? require('../assets/navigation_iocns/4.png') 
+              : require('../assets/navigation_iocns/8.png');
           }
 
-          return <Icon name={iconName} size={28} color={color} />;
+          const isCommunity = route.name === 'CommunityTab';
+
+          return (
+            <Image 
+              source={iconSource} 
+              style={{ width: isCommunity ? 36 : 28, height: isCommunity ? 36 : 28 }} 
+              resizeMode="contain" 
+            />
+          );
         },
       })}
     >
@@ -74,7 +90,7 @@ const BottomTabNavigator = () => {
       />
       <Tab.Screen 
         name="PrepareTab" 
-        component={PrepareScreen}
+        component={PrepareStayReadyScreen}
         options={{ 
           tabBarLabel: 'Prepare',
         }}

@@ -11,7 +11,9 @@ import {
   ChevronDown,
   Menu,
   X,
-  Settings
+  Settings,
+  Maximize,
+  Minimize
 } from 'lucide-react';
 import logo from '../assets/images/icon-03.png';
 
@@ -21,7 +23,41 @@ const MainLayout = () => {
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const location = useLocation();
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch((err) => {
+        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+      });
+      setIsFullscreen(true);
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    }
+  };
+
+  // Listen for fullscreen change events (e.g., when user presses Esc)
+  React.useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('MSFullscreenChange', handleFullscreenChange);
+    };
+  }, []);
 
   const handleLogout = () => {
     setIsUserMenuOpen(false);
@@ -61,10 +97,10 @@ const MainLayout = () => {
         className={`group flex items-center px-4 py-3 text-sm font-medium transition-colors duration-150 ${
           isActive
             ? 'bg-socius-red text-white'
-            : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
+            : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white'
         }`}
       >
-        <span className={`mr-3 flex-shrink-0 h-5 w-5 ${isActive ? 'text-white' : 'text-gray-500 group-hover:text-gray-700'}`}>
+        <span className={`mr-3 flex-shrink-0 h-5 w-5 ${isActive ? 'text-white' : 'text-current'}`}>
           {icon}
         </span>
         {children}
@@ -78,7 +114,7 @@ const MainLayout = () => {
         <div className="flex items-center space-x-2">
            <img src={logo} alt="Socius Logo" className="h-8 w-8" />
            <h1 className="text-xl font-bold text-gray-800 dark:text-white">
-             Socius <span className="font-normal text-gray-500 dark:text-gray-400">— Admin</span>
+             Socius <span className="text-gray-500 font-normal text-lg">— Admin</span>
            </h1>
         </div>
       </div>
@@ -211,12 +247,32 @@ const MainLayout = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            {/* Logo area removed from here as moved to sidebar */}
+            
+            {/* Logo for Mobile/Closed Sidebar */}
+             <div className="flex items-center space-x-2 md:hidden">
+                <img src={logo} alt="Socius Logo" className="h-8 w-8" />
+                <h1 className="text-xl font-bold text-gray-800 dark:text-white">
+                  Socius <span className="text-gray-500 font-normal text-lg">— Admin</span>
+                </h1>
+             </div>
           </div>
           
-          <div className="flex items-center">
+          <div className="flex items-center space-x-2">
+            {/* Fullscreen Toggle */}
+            <button
+              onClick={toggleFullscreen}
+              className="p-2 rounded-full text-gray-500 hover:text-socius-red hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 transition-all duration-200 focus:outline-none"
+              title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+            >
+              {isFullscreen ? (
+                <Minimize className="h-5 w-5" />
+              ) : (
+                <Maximize className="h-5 w-5" />
+              )}
+            </button>
+
             {/* User Dropdown */}
-            <div className="relative ml-3">
+            <div className="relative ml-1">
               <div>
                 <button
                   onClick={toggleUserMenu}

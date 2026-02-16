@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useResponsive } from '../../utils/responsive';
 import Button from '../../components/common/Button';
 import Header from '../../components/common/Header';
 
@@ -8,12 +10,19 @@ const UserProfileScreen = ({ navigation }) => {
   const [age, setAge] = useState('');
   const [selectedGender, setSelectedGender] = useState('Male');
   const [city, setCity] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const genderOptions = ['Male', 'Female', 'Other'];
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
+     setIsLoading(true);
+     // Simulate saving profile data
+     await new Promise(resolve => setTimeout(resolve, 1500));
+     setIsLoading(false);
      navigation.navigate('ParticipationChoice');
   };
+
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -24,66 +33,96 @@ const UserProfileScreen = ({ navigation }) => {
       />
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(16), paddingTop: vscale(16) }]}
         showsVerticalScrollIndicator={false}
       >
-        
-
-        {/* Title Section */}
-        <View style={styles.titleSection}>
-          <Text style={styles.mainTitle}>Tell us a bit about you</Text>
-          <Text style={styles.subtitle}>
-            This helps people recognize each other and builds{'\n'}trust in the community.
-          </Text>
-        </View>
-
-        {/* Form Container */}
-        <View style={styles.formContainer}>
+        <View style={{ width: contentWidth }}>
+          <View style={[styles.titleSection, { marginBottom: vscale(28) }]}>
+            <Text style={[styles.mainTitle, { fontSize: ms(26), lineHeight: ms(32) }]}>Tell us a bit about you</Text>
+            <Text style={[styles.subtitle, { fontSize: ms(15), lineHeight: ms(22) }]}>This helps people recognize each other and builds trust in the community.</Text>
+          </View>
+          <View style={[styles.formContainer, { marginBottom: vscale(20) }]}>
           {/* Full Name Field */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Full Name</Text>
+          <View style={[styles.fieldGroup, { 
+            marginBottom: vscale(14), 
+            borderRadius: scale(13), 
+            padding: spacing(11), 
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <Text style={[styles.fieldLabel, { fontSize: ms(14), marginBottom: vscale(7) }]}>Full Name</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: scale(11), paddingHorizontal: spacing(11), paddingVertical: vscale(9), fontSize: ms(14), height: vscale(45), borderWidth: scale(1) }]}
               placeholder="Enter your name"
               placeholderTextColor="#CCCCCC"
               value={fullName}
               onChangeText={setFullName}
+              editable={!isLoading}
             />
           </View>
 
           {/* Age Field */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>Age</Text>
+          <View style={[styles.fieldGroup, { 
+            marginBottom: vscale(14), 
+            borderRadius: scale(13), 
+            padding: spacing(11), 
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <Text style={[styles.fieldLabel, { fontSize: ms(14), marginBottom: vscale(7) }]}>Age</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: scale(11), paddingHorizontal: spacing(11), paddingVertical: vscale(9), fontSize: ms(14), height: vscale(45), borderWidth: scale(1) }]}
               placeholder="Enter your age"
               placeholderTextColor="#CCCCCC"
               keyboardType="number-pad"
               maxLength={3}
               value={age}
               onChangeText={setAge}
+              editable={!isLoading}
             />
           </View>
 
           {/* Gender Field */}
-          <View style={styles.fieldGroup}>
-            <View style={styles.genderHeader}>
-              <Text style={styles.fieldLabel}>Gender</Text>
-              <Text style={styles.optionalLabel}>(Optional)</Text>
+          <View style={[styles.fieldGroup, { 
+            marginBottom: vscale(14), 
+            borderRadius: scale(13), 
+            padding: spacing(11), 
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <View style={[styles.genderHeader, { marginBottom: vscale(7) }]}>
+              <Text style={[styles.fieldLabel, { fontSize: ms(14), marginBottom: vscale(7) }]}>Gender</Text>
+              <Text style={[styles.optionalLabel, { fontSize: ms(13), marginLeft: spacing(4) }]}>(Optional)</Text>
             </View>
-            <View style={styles.genderButtonContainer}>
+            <View style={[styles.genderButtonContainer, { gap: spacing(7) }]}>
               {genderOptions.map((option) => (
                 <TouchableOpacity
                   key={option}
                   style={[
                     styles.genderButton,
-                    selectedGender === option && styles.genderButtonSelected
+                    selectedGender === option && styles.genderButtonSelected,
+                    { 
+                      paddingVertical: vscale(9), 
+                      paddingHorizontal: spacing(6), 
+                      borderRadius: scale(10), 
+                      borderWidth: scale(1),
+                      shadowOffset: { width: 0, height: vscale(1) },
+                      shadowRadius: scale(4),
+                      elevation: scale(1)
+                    }
                   ]}
                   onPress={() => setSelectedGender(option)}
                 >
                   <Text style={[
                     styles.genderButtonText,
-                    selectedGender === option && styles.genderButtonTextSelected
+                    selectedGender === option && styles.genderButtonTextSelected,
+                    { fontSize: ms(13) }
                   ]}>
                     {option}
                   </Text>
@@ -93,29 +132,36 @@ const UserProfileScreen = ({ navigation }) => {
           </View>
 
           {/* City/Area Field */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.fieldLabel}>City / Area</Text>
+          <View style={[styles.fieldGroup, { 
+            marginBottom: vscale(14), 
+            borderRadius: scale(13), 
+            padding: spacing(11), 
+            borderWidth: scale(1),
+            shadowOffset: { width: 0, height: vscale(2) },
+            shadowRadius: scale(6),
+            elevation: scale(2)
+          }]}>
+            <Text style={[styles.fieldLabel, { fontSize: ms(14), marginBottom: vscale(7) }]}>Address</Text>
             <TextInput
-              style={styles.input}
-              placeholder="Enter your city or locality"
+              style={[styles.input, { borderRadius: scale(11), paddingHorizontal: spacing(11), paddingVertical: vscale(9), fontSize: ms(14), height: vscale(45), borderWidth: scale(1) }]}
+              placeholder="Enter your address"
               placeholderTextColor="#CCCCCC"
               value={city}
               onChangeText={setCity}
             />
           </View>
+          </View>
+          <Text style={[styles.infoText, { fontSize: ms(13), lineHeight: ms(19), marginBottom: vscale(12) }]}>Your information is visible only during active requests and{"\n"}never shared publicly.</Text>
         </View>
-
-        {/* Info Text */}
-        <Text style={styles.infoText}>
-          Your information is visible only during active requests and{'\n'}never shared publicly.
-        </Text>
       </ScrollView>
 
       {/* Continue Button */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingHorizontal: spacing(16), paddingVertical: vscale(14), paddingBottom: vscale(22), borderTopWidth: 0, backgroundColor: '#FFFFFF' }]}>
         <Button 
           title="Continue" 
           onPress={handleContinue}
+          loading={isLoading}
+          disabled={isLoading}
           fullWidth
         />
       </View>
@@ -131,96 +177,64 @@ const styles = StyleSheet.create({
   
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 130,
   },
-
- 
 
   // ===== TITLE SECTION =====
   titleSection: {
-    marginBottom: 28,
     alignItems: 'center',
   },
 
   mainTitle: {
-    fontSize: 26,
     fontWeight: '700',
     color: '#2C3E50',
     textAlign: 'center',
-    marginBottom: 10,
-    lineHeight: 32,
   },
 
   subtitle: {
-    fontSize: 15,
     fontWeight: '400',
     color: '#666666',
     textAlign: 'center',
-    lineHeight: 22,
   },
 
   // ===== FORM CONTAINER =====
   formContainer: {
-    marginBottom: 20,
   },
 
   fieldGroup: {
-    marginBottom: 14,
     backgroundColor: '#F8F9FA',
-    borderRadius: 13,
-    padding: 11,
-    borderWidth: 1,
     borderColor: '#E8EAED',
   },
 
   fieldLabel: {
-    fontSize: 14,
     fontWeight: '600',
     color: '#2C3E50',
-    marginBottom: 7,
   },
 
   genderHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 7,
   },
 
   optionalLabel: {
-    fontSize: 13,
     fontWeight: '400',
     color: '#999999',
-    marginLeft: 4,
   },
 
   input: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 11,
-    borderWidth: 1,
     borderColor: '#E8EAED',
-    paddingHorizontal: 11,
-    paddingVertical: 9,
-    fontSize: 14,
     fontWeight: '400',
     color: '#2C3E50',
-    height: 45,
   },
 
   // ===== GENDER BUTTONS =====
   genderButtonContainer: {
     flexDirection: 'row',
-    gap: 7,
   },
 
   genderButton: {
     flex: 1,
-    paddingVertical: 9,
-    paddingHorizontal: 6,
-    borderRadius: 10,
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
     borderColor: '#E8EAED',
     alignItems: 'center',
     justifyContent: 'center',
@@ -232,7 +246,6 @@ const styles = StyleSheet.create({
   },
 
   genderButtonText: {
-    fontSize: 13,
     fontWeight: '600',
     color: '#2C3E50',
     textAlign: 'center',
@@ -244,12 +257,9 @@ const styles = StyleSheet.create({
 
   // ===== INFO TEXT =====
   infoText: {
-    fontSize: 13,
     fontWeight: '400',
     color: '#999999',
     textAlign: 'center',
-    lineHeight: 19,
-    marginBottom: 12,
   },
 
   // ===== FOOTER BUTTON =====
@@ -258,12 +268,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    paddingBottom: 22,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderTopColor: '#E8EAED',
   },
 
   buttonStyle: {

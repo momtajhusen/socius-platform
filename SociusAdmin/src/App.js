@@ -9,6 +9,7 @@ import MainLayout from './layouts/MainLayout';
 
 // Pages
 import LoginPage from './pages/LoginPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import DashboardPage from './pages/DashboardPage';
 import LiveAwarenessPage from './pages/LiveAwarenessPage';
 import LiveAwarenessDetailsPage from './pages/LiveAwarenessDetailsPage';
@@ -60,6 +61,7 @@ function App() {
           {/* Public Routes */}
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           </Route>
 
           {/* Protected Routes */}

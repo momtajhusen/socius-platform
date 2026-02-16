@@ -2,7 +2,11 @@ import React, { useEffect } from 'react';
 import { StatusBar, LogBox, Platform, PermissionsAndroid } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import * as SplashScreen from 'expo-splash-screen';
 import AppNavigator from './src/navigation/AppNavigator';
+
+// Keep the splash screen visible while we fetch resources
+SplashScreen.preventAutoHideAsync();
 
 
 // Ignore specific warnings
@@ -13,6 +17,9 @@ LogBox.ignoreLogs([
 
 const App = () => {
   useEffect(() => {
+    // We will hide the native splash screen from SplashScreen.js 
+    // to ensure a smooth transition to the custom splash screen
+
     // Request permissions on app start
     requestPermissions();
   }, []);
@@ -39,8 +46,8 @@ const App = () => {
       <SafeAreaProvider>
         <StatusBar 
           barStyle="dark-content" 
-          backgroundColor="#FFFFFF" 
-          translucent={false}
+          backgroundColor="transparent" 
+          translucent={true}
         />
         <AppNavigator />
       </SafeAreaProvider>

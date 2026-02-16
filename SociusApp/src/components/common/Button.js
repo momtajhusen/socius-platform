@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    minHeight: 56,
     paddingHorizontal: 24,
     paddingVertical: 15,
     // iOS Shadow
@@ -170,8 +171,10 @@ const Button = ({
     const sizeStyles = {};
     if (size === 'large') {
       sizeStyles.paddingVertical = 18;
+      sizeStyles.minHeight = 62;
     } else if (size === 'small') {
       sizeStyles.paddingVertical = 12;
+      sizeStyles.minHeight = 48;
     }
     return sizeStyles;
   };
@@ -202,7 +205,7 @@ const Button = ({
         )}
         {icon && <View style={styles.iconSpacing}>{icon}</View>}
         {loading ? (
-          <ActivityIndicator color={getLoaderColor()} size="large" />
+          <ActivityIndicator color={getLoaderColor()} size="small" />
         ) : (
           <Text style={[getTextStyle(), textStyle]}>{title}</Text>
         )}

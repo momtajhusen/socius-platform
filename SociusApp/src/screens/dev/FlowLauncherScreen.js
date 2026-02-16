@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
+import { useResponsive } from '../../utils/responsive';
 
 const categories = [
   { key: 'onboarding', label: '✅ Onboarding' },
@@ -9,10 +11,8 @@ const categories = [
   { key: 'firstTime', label: '✅ First Time Users' },
   { key: 'guide', label: '✅ Guide for Users' },
   { key: 'home', label: '✅ Home Flow' },
-  { key: 'prepare', label: 'Prepare' },
   { key: 'community', label: '✅ Community' },
-  { key: 'awareness', label: 'Awareness' },
-  { key: 'modals', label: 'Modals' },
+  { key: 'awareness', label: '✅ Awareness' },
 ];
 
 const routesMap = {
@@ -35,9 +35,6 @@ const routesMap = {
     'HomeScreen','AccountAccess','ProfileUnderReview','Settings','DataPrivacy','YourDataAccount',
     'SubscriptionManage','SubscriptionStatus','HelpSupport','ConnectionIssue','ReportConcern','PrepareStayReady','ProfileScreen'
   ],
-  prepare: [
-    'SafetyTips','WhenToAskPresence'
-  ],
   community: [
     'CommunityAround','AskLocalHelp','HelpType','AddDetails','ReviewRequest','RequestActive',
     'PeopleAware','RequestConfirmation','CancelRequest','AwarenessProgress','ClosingRequest',
@@ -51,12 +48,11 @@ const routesMap = {
     'ObserveOnly','AwarenessClosed','RequestClosed','ThankYouClosing','HighRiskArea','NearbyMap',
     'SituationShared','SomeoneConcern','ViewDetailsIgnore','Reminder','EmergencyHelp'
   ],
-  modals: [
-    'CancelRequestModal'
-  ],
 };
 
 const FlowLauncherScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
+
   return (
     <SafeAreaView style={styles.container}>
       <Header 
@@ -66,12 +62,17 @@ const FlowLauncherScreen = ({ navigation }) => {
       />
       
       <ScrollView 
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, {
+          paddingHorizontal: spacing(16),
+          paddingTop: vscale(10),
+          paddingBottom: vscale(20),
+          alignItems: 'center'
+        }]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.grid}>
+        <View style={[styles.grid, { width: contentWidth, gap: scale(8) }]}>
           {categories.map((cat, index) => (
-            <View key={cat.key} style={styles.gridItem}>
+            <View key={cat.key} style={[styles.gridItem, { marginBottom: vscale(2) }]}>
               <Button
                 title={`${index + 1}. ${cat.label}`}
                 onPress={() => {
@@ -100,15 +101,10 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 0,
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 20,
   },
   grid: {
-    gap: 8,
   },
   gridItem: {
-    marginBottom: 2,
   },
 });
 

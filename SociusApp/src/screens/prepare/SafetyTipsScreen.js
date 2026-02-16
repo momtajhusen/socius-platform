@@ -1,19 +1,54 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Header from '../../components/common/Header';
+import { useResponsive } from '../../utils/responsive';
 
-const SafetyTipsScreen = () => {
+const SafetyTipsScreen = ({ navigation }) => {
+  const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
+
   return (
-    <View style={styles.container}>
-      <Text>SafetyTipsScreen</Text>
-    </View>
+    <SafeAreaView style={styles.container}>
+      <Header 
+        title="Safety Tips" 
+        onBackPress={() => navigation.goBack()}
+        style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
+      />
+      <ScrollView 
+        contentContainerStyle={[styles.scrollContent, { 
+          paddingHorizontal: spacing(20),
+          paddingTop: vscale(20),
+          paddingBottom: vscale(40),
+          alignItems: 'center'
+        }]} 
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ width: contentWidth, alignItems: 'center' }}>
+          <Text style={[styles.title, { fontSize: ms(22), marginBottom: vscale(12) }]}>Safety Tips</Text>
+          <Text style={[styles.description, { fontSize: ms(16) }]}>This screen is under development.</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  title: {
+    fontWeight: '700',
+    color: '#1A1C1E',
+    textAlign: 'center',
+  },
+  description: {
+    color: '#42474E',
+    textAlign: 'center',
+    lineHeight: 24,
   },
 });
 
