@@ -29,6 +29,12 @@ yarn-error.*
 .DS_Store
 *.pem
 
+# logs
+*.log
+backend.log
+admin.log
+mobile.log
+
 # local env files
 .env
 .env.local
@@ -40,3 +46,8 @@ SecondFileFolder/
 
 # typescript
 *.tsbuildinfo
+
+# native build outputs
+android/**/build/
+ios/build/
+ios/Pods/
