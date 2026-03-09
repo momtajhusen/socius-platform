@@ -68,18 +68,18 @@ const PhoneVerificationScreen = ({ navigation }) => {
       setPhoneError('');
       setApiError('');
 
-      const response = await sendOtp({ phone: phoneNumber, countryCode: selectedCountry.dial });
+      const response = await sendOtp(phoneNumber, selectedCountry.dial);
       console.log('Send OTP Response:', response);
       const { success, message, data } = response || {};
       const otp = data?.otp;
 
-      if (__DEV__ && otp) {
+      if (otp) {
         // Show toast for quick feedback (Android only)
         if (Platform.OS === 'android') {
           ToastAndroid.show(`OTP: ${otp}`, ToastAndroid.LONG);
         } else {
-           // Fallback for iOS since ToastAndroid doesn't work there
-           showAlert('Development OTP', `Your OTP is: ${otp}`, [{ text: 'OK', onPress: closeAlert }]);
+          // Fallback for iOS since ToastAndroid doesn't work there
+          showAlert('Development OTP', `Your OTP is: ${otp}`, [{ text: 'OK', onPress: closeAlert }]);
         }
       }
 
@@ -129,9 +129,9 @@ const PhoneVerificationScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header 
-        title="" 
-        onBackPress={() => navigation.goBack()} 
+      <Header
+        title=""
+        onBackPress={() => navigation.goBack()}
         style={{ borderBottomWidth: 0 }}
       />
       <View style={styles.mainContent} pointerEvents="box-none">
@@ -140,7 +140,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={[styles.content, { paddingHorizontal: spacing(20), paddingTop: vscale(40) }]}>        
+          <View style={[styles.content, { paddingHorizontal: spacing(20), paddingTop: vscale(40) }]}>
             <View style={{ width: contentWidth, alignSelf: 'center' }}>
               <View style={[styles.titleSection, { marginBottom: vscale(40) }]}>
                 <Text style={[styles.mainTitle, { fontSize: ms(28), lineHeight: ms(36), marginBottom: vscale(12) }]}>Verify your phone number</Text>
@@ -170,7 +170,7 @@ const PhoneVerificationScreen = ({ navigation }) => {
                   </TouchableOpacity>
                   <TextInput
                     ref={phoneInputRef}
-                    style={[styles.phoneInput, {paddingVertical: vscale(14), fontSize: ms(16) }]}
+                    style={[styles.phoneInput, { paddingVertical: vscale(14), fontSize: ms(16) }]}
                     placeholder="Enter mobile number"
                     placeholderTextColor="#CCCCCC"
                     keyboardType="phone-pad"
@@ -240,8 +240,8 @@ const PhoneVerificationScreen = ({ navigation }) => {
           </View>
         </ScrollView>
         <View style={{ paddingHorizontal: spacing(20), paddingVertical: vscale(16), paddingBottom: vscale(24), backgroundColor: '#FFFFFF' }}>
-          <Button 
-            title="Send OTP" 
+          <Button
+            title="Send OTP"
             onPress={handleSendOTP}
             loading={isLoading}
             disabled={isLoading}

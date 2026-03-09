@@ -47,8 +47,8 @@ const ProfileScreen = ({ navigation }) => {
   const emergencyContacts = Array.isArray(profile?.emergencyContacts)
     ? profile.emergencyContacts
     : Array.isArray(profile?.emergency_contacts)
-    ? profile.emergency_contacts
-    : [];
+      ? profile.emergency_contacts
+      : [];
 
   // Custom Alert State
   const [alertVisible, setAlertVisible] = useState(false);
@@ -163,17 +163,17 @@ const ProfileScreen = ({ navigation }) => {
                 setProfile((prev) =>
                   prev
                     ? {
-                        ...prev,
-                        emergencyContacts: prev.emergencyContacts?.filter((_, idx) => idx !== contactIndex) || [],
-                        emergency_contacts: prev.emergency_contacts?.filter((_, idx) => idx !== contactIndex) || [],
-                      }
+                      ...prev,
+                      emergencyContacts: prev.emergencyContacts?.filter((_, idx) => idx !== contactIndex) || [],
+                      emergency_contacts: prev.emergency_contacts?.filter((_, idx) => idx !== contactIndex) || [],
+                    }
                     : prev
                 );
               }
               try {
                 const updated = emergencyContacts.filter((_, idx) => idx !== contactIndex);
                 await AsyncStorage.setItem('USER_EMERGENCY_CONTACTS', JSON.stringify(updated));
-              } catch (e) {}
+              } catch (e) { }
               closeAlert();
             } catch (e) {
               const apiMessage =
@@ -237,9 +237,11 @@ const ProfileScreen = ({ navigation }) => {
     }
   };
 
+  const [isSavingAssociations, setIsSavingAssociations] = useState(false);
   const handleSaveAssociations = () => {
     const save = async () => {
       try {
+        setIsSavingAssociations(true);
         const { accessToken } = await loadAuth();
         if (!accessToken) {
           showAlert('Error', 'Session expired. Please login again.', [{ text: 'OK', onPress: closeAlert }], 'alert-circle-outline', '#DC5C69');
@@ -271,6 +273,8 @@ const ProfileScreen = ({ navigation }) => {
           e?.response?.data?.message ||
           e?.response?.data?.errors?.[0]?.message;
         showAlert('Error', apiMessage || 'Something went wrong while saving.', [{ text: 'OK', onPress: closeAlert }], 'alert-circle-outline', '#DC5C69');
+      } finally {
+        setIsSavingAssociations(false);
       }
     };
     save();
@@ -325,14 +329,14 @@ const ProfileScreen = ({ navigation }) => {
         setProfile((prev) => (prev ? { ...prev, emergencyContacts: list, emergency_contacts: list } : { emergencyContacts: list, emergency_contacts: list }));
         try {
           await AsyncStorage.setItem('USER_EMERGENCY_CONTACTS', JSON.stringify(list));
-        } catch (e) {}
+        } catch (e) { }
       } else {
         const serverList =
           Array.isArray(result?.data?.emergencyContacts)
             ? result.data.emergencyContacts
             : Array.isArray(result?.data?.emergency_contacts)
-            ? result.data.emergency_contacts
-            : [];
+              ? result.data.emergency_contacts
+              : [];
         if (!serverList || serverList.length === 0) {
           try {
             const cached = await AsyncStorage.getItem('USER_EMERGENCY_CONTACTS');
@@ -340,7 +344,7 @@ const ProfileScreen = ({ navigation }) => {
             if (Array.isArray(list) && list.length > 0) {
               setProfile((prev) => (prev ? { ...prev, emergencyContacts: list, emergency_contacts: list } : { emergencyContacts: list, emergency_contacts: list }));
             }
-          } catch (e) {}
+          } catch (e) { }
         }
       }
 
@@ -403,12 +407,12 @@ const ProfileScreen = ({ navigation }) => {
     verificationStatus === 'approved'
       ? 'Verification: Approved'
       : verificationStatus === 'failed'
-      ? 'Verification: Rejected'
-      : verificationStatus === 'pending' || verificationStatus === 'review_requested'
-      ? 'Verification: Under review'
-      : verificationStatus === 'not_submitted'
-      ? 'Verification: Not submitted'
-      : 'Verification: Checking status';
+        ? 'Verification: Rejected'
+        : verificationStatus === 'pending' || verificationStatus === 'review_requested'
+          ? 'Verification: Under review'
+          : verificationStatus === 'not_submitted'
+            ? 'Verification: Not submitted'
+            : 'Verification: Checking status';
 
   let verificationBadgeIcon = 'check-circle';
   let verificationBadgeColor = '#4CAF50';
@@ -464,7 +468,7 @@ const ProfileScreen = ({ navigation }) => {
         </TouchableOpacity>
       </View>
 
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing(16), paddingBottom: vscale(80) }]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
@@ -482,12 +486,12 @@ const ProfileScreen = ({ navigation }) => {
                     style={{ width: scale(60), height: scale(60), borderRadius: scale(30), resizeMode: 'cover' }}
                   />
                 ) : (
-                  <View style={{ 
-                    width: '100%', 
-                    height: '100%', 
-                    borderRadius: scale(30), 
-                    backgroundColor: '#F0F2F5', 
-                    alignItems: 'center', 
+                  <View style={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: scale(30),
+                    backgroundColor: '#F0F2F5',
+                    alignItems: 'center',
                     justifyContent: 'center',
                     borderWidth: 1,
                     borderColor: '#E5E7EB'
@@ -602,7 +606,7 @@ const ProfileScreen = ({ navigation }) => {
           {/* What I'm Open To */}
           <View style={[styles.categoriesCard, { paddingHorizontal: spacing(20), paddingVertical: vscale(20), borderRadius: scale(20) }]}>
             <Text style={[styles.categoriesTitle, { fontSize: ms(16), marginBottom: vscale(14) }]}>What I'm open to</Text>
-            
+
             <View style={[styles.categoryGrid, { gap: spacing(8), marginBottom: vscale(14) }]}>
               {categories.map((category) => (
                 <TouchableOpacity
@@ -700,19 +704,19 @@ const ProfileScreen = ({ navigation }) => {
                       <View
                         key={`${contact?.id || contact?._id || contact?.phone || index}`}
                         style={[
-                          styles.emergencyContactRow, 
-                          { 
+                          styles.emergencyContactRow,
+                          {
                             paddingVertical: vscale(12),
-                            borderTopWidth: index === 0 ? 0 : 1 
+                            borderTopWidth: index === 0 ? 0 : 1
                           }
                         ]}
                       >
-                        <View style={{ 
-                          width: scale(40), 
-                          height: scale(40), 
-                          borderRadius: scale(20), 
-                          backgroundColor: '#F3F4F6', 
-                          alignItems: 'center', 
+                        <View style={{
+                          width: scale(40),
+                          height: scale(40),
+                          borderRadius: scale(20),
+                          backgroundColor: '#F3F4F6',
+                          alignItems: 'center',
                           justifyContent: 'center',
                           marginRight: spacing(12)
                         }}>
@@ -733,19 +737,19 @@ const ProfileScreen = ({ navigation }) => {
                             {contact.relationship ? ` • ${contact.relationship}` : ''}
                           </Text>
                         </View>
-                        
+
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing(8) }}>
                           <TouchableOpacity
                             activeOpacity={0.8}
                             onPress={handleEditEmergencyContacts}
                             style={[
-                              styles.emergencyRowIconButton, 
-                              { 
-                                width: 36, 
-                                height: 36, 
-                                borderRadius: 18, 
-                                backgroundColor: '#F3F4F6', 
-                                borderColor: 'transparent' 
+                              styles.emergencyRowIconButton,
+                              {
+                                width: 36,
+                                height: 36,
+                                borderRadius: 18,
+                                backgroundColor: '#F3F4F6',
+                                borderColor: 'transparent'
                               }
                             ]}
                           >
@@ -755,13 +759,13 @@ const ProfileScreen = ({ navigation }) => {
                             activeOpacity={0.8}
                             onPress={() => handleDeleteEmergencyContact(index)}
                             style={[
-                              styles.emergencyRowIconButton, 
-                              { 
-                                width: 36, 
-                                height: 36, 
-                                borderRadius: 18, 
-                                backgroundColor: '#FEF2F2', 
-                                borderColor: 'transparent' 
+                              styles.emergencyRowIconButton,
+                              {
+                                width: 36,
+                                height: 36,
+                                borderRadius: 18,
+                                backgroundColor: '#FEF2F2',
+                                borderColor: 'transparent'
                               }
                             ]}
                           >
@@ -793,7 +797,7 @@ const ProfileScreen = ({ navigation }) => {
               </View>
             )}
           </View>
-          
+
           {/* Associations Card */}
           <View style={[styles.associationsCard, { paddingHorizontal: spacing(20), paddingVertical: vscale(20), borderRadius: scale(20) }]}>
             <TouchableOpacity
@@ -846,12 +850,13 @@ const ProfileScreen = ({ navigation }) => {
                   />
                 </View>
 
-                <TouchableOpacity
-                  style={[styles.associationSaveButton, { marginTop: vscale(12), borderRadius: scale(24), paddingVertical: vscale(10), paddingHorizontal: spacing(20) }]}
+                <Button
+                  title="Save associations"
                   onPress={handleSaveAssociations}
-                >
-                  <Text style={[styles.associationSaveText, { fontSize: ms(14) }]}>Save associations</Text>
-                </TouchableOpacity>
+                  loading={isSavingAssociations}
+                  disabled={isSavingAssociations}
+                  style={[styles.associationSaveButton, { marginTop: vscale(12), borderRadius: scale(24), paddingVertical: vscale(10), paddingHorizontal: spacing(20) }]}
+                />
 
                 <Text style={[styles.associationHint, { fontSize: ms(13), marginTop: vscale(10), lineHeight: ms(20) }]}>
                   Used only for context. Not shown publicly.
@@ -901,7 +906,7 @@ const ProfileScreen = ({ navigation }) => {
             <Icon name="chevron-right" size={ms(22)} color="#DC5C69" />
           </TouchableOpacity>
 
-          
+
 
           <View style={[styles.bottomSpacer, { height: vscale(40) }]} />
         </View>

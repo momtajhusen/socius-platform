@@ -114,7 +114,7 @@ const ClosingRequestScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header 
+      <Header
         onBackPress={() => navigation.goBack()}
         rightComponent={
           <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={{ padding: scale(8) }}>
@@ -123,14 +123,14 @@ const ClosingRequestScreen = ({ navigation, route }) => {
         }
         style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView 
-        contentContainerStyle={[styles.scroll, { alignItems: 'center' }]} 
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { alignItems: 'center' }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ width: contentWidth }}>
           <Text style={[styles.pageTitle, { fontSize: ms(16), marginBottom: vscale(12) }]}>Closing This Request</Text>
 
-          <View style={[styles.statusCard, { 
+          <View style={[styles.statusCard, {
             borderRadius: scale(18),
             borderWidth: scale(1),
             paddingHorizontal: spacing(18),
@@ -181,9 +181,9 @@ const ClosingRequestScreen = ({ navigation, route }) => {
               onPress={() => setAccountReturned(!accountReturned)}
               activeOpacity={0.85}
             >
-              <View style={[styles.checkbox, { 
-                width: scale(22), 
-                height: scale(22), 
+              <View style={[styles.checkbox, {
+                width: scale(22),
+                height: scale(22),
                 borderRadius: scale(6),
                 borderWidth: scale(1),
                 marginRight: spacing(10)
@@ -197,9 +197,9 @@ const ClosingRequestScreen = ({ navigation, route }) => {
               onPress={() => setNeedMoreTime(!needMoreTime)}
               activeOpacity={0.85}
             >
-              <View style={[styles.checkbox, { 
-                width: scale(22), 
-                height: scale(22), 
+              <View style={[styles.checkbox, {
+                width: scale(22),
+                height: scale(22),
                 borderRadius: scale(6),
                 borderWidth: scale(1),
                 marginRight: spacing(10)
@@ -213,7 +213,7 @@ const ClosingRequestScreen = ({ navigation, route }) => {
 
           <View style={[styles.section, { marginBottom: vscale(14) }]}>
             <Text style={[styles.sectionHeading, { fontSize: ms(14), marginBottom: vscale(10) }]}>How did this go?</Text>
-            <View style={[styles.reactionPill, { 
+            <View style={[styles.reactionPill, {
               borderRadius: scale(28),
               borderWidth: scale(1),
               paddingHorizontal: spacing(16),
@@ -251,7 +251,7 @@ const ClosingRequestScreen = ({ navigation, route }) => {
             </TouchableOpacity>
           </View>
 
-          <View style={[styles.noticeCard, { 
+          <View style={[styles.noticeCard, {
             borderRadius: scale(18),
             borderWidth: scale(1),
             paddingHorizontal: spacing(18),
@@ -261,9 +261,9 @@ const ClosingRequestScreen = ({ navigation, route }) => {
             shadowRadius: scale(6),
             elevation: scale(2)
           }]}>
-            <View style={[styles.noticeIcon, { 
-              width: scale(28), 
-              height: scale(28), 
+            <View style={[styles.noticeIcon, {
+              width: scale(28),
+              height: scale(28),
               borderRadius: scale(14),
               marginRight: spacing(10)
             }]}>
@@ -277,11 +277,12 @@ const ClosingRequestScreen = ({ navigation, route }) => {
           </View>
 
           <Button
-            title={submitting ? 'Closing...' : 'Done'}
+            title="Done"
             onPress={handleDone}
             variant="gradient"
             size="large"
             fullWidth
+            loading={submitting}
             disabled={submitting}
           />
           <View style={[styles.footerNote, { marginTop: vscale(8) }]}>

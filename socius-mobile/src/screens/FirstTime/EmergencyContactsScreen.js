@@ -38,13 +38,15 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
   };
 
   const updateContact = (id, field, value) => {
-    setContacts(contacts.map(contact => 
+    setContacts(contacts.map(contact =>
       contact.id === id ? { ...contact, [field]: value } : contact
     ));
   };
 
+  const [isLoading, setIsLoading] = useState(false);
   const handleSaveContinue = async () => {
     try {
+      setIsLoading(true);
       const filtered = contacts
         .map(c => ({
           name: c.name?.trim() || '',
@@ -56,6 +58,7 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
       const { accessToken } = await loadAuth();
       if (!accessToken) {
         Alert.alert('Error', 'Session expired. Please login again.');
+        setIsLoading(false);
         return;
       }
 
@@ -69,11 +72,12 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
       const { success, message } = response || {};
       if (!success) {
         Alert.alert('Error', message || 'Failed to save contacts.');
+        setIsLoading(false);
         return;
       }
       try {
         await AsyncStorage.setItem('USER_EMERGENCY_CONTACTS', JSON.stringify(filtered));
-      } catch (e) {}
+      } catch (e) { }
 
 
       if (fromProfile) {
@@ -81,7 +85,7 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
       } else {
         try {
           await AsyncStorage.setItem('HAS_COMPLETED_ONBOARDING', 'true');
-        } catch (e) {}
+        } catch (e) { }
 
         navigation.reset({
           index: 0,
@@ -93,22 +97,24 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
         error?.response?.data?.message ||
         error?.response?.data?.errors?.[0]?.message;
       Alert.alert('Connection error', apiMessage || 'We could not save your contacts. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      
-      <ScrollView 
+
+      <ScrollView
         contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(16), paddingTop: vscale(35), paddingBottom: vscale(30) }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ width: contentWidth }}>
           {/* Logo Header */}
           <View style={[styles.logoSection, { marginBottom: vscale(16) }]}>
-            <Image 
-              source={require('../../assets/icons/icon-03.png')} 
-              style={{ width: scale(32), height: scale(32), resizeMode: 'contain', marginRight: spacing(8) }} 
+            <Image
+              source={require('../../assets/icons/icon-03.png')}
+              style={{ width: scale(32), height: scale(32), resizeMode: 'contain', marginRight: spacing(8) }}
             />
             <Text style={[styles.logoText, { fontSize: ms(24) }]}>Socius</Text>
           </View>
@@ -123,10 +129,10 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
           </View>
 
           {contacts.map((contact, index) => (
-            <View key={contact.id} style={[styles.contactsCard, { 
-              borderRadius: scale(20), 
-              paddingHorizontal: spacing(16), 
-              paddingVertical: vscale(14), 
+            <View key={contact.id} style={[styles.contactsCard, {
+              borderRadius: scale(20),
+              paddingHorizontal: spacing(16),
+              paddingVertical: vscale(14),
               marginBottom: vscale(14),
               borderWidth: scale(1),
               shadowOffset: { width: 0, height: vscale(2) },
@@ -135,16 +141,16 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
             }]}>
               {index > 0 && (
                 <View style={[styles.cardHeader, { marginBottom: vscale(8) }]}>
-                  <TouchableOpacity 
-                    style={[styles.removeContactButton, { 
-                      width: scale(28), 
-                      height: scale(28), 
+                  <TouchableOpacity
+                    style={[styles.removeContactButton, {
+                      width: scale(28),
+                      height: scale(28),
                       borderRadius: scale(14),
                       borderWidth: scale(1),
                       shadowOffset: { width: 0, height: vscale(2) },
                       shadowRadius: scale(6),
                       elevation: scale(2)
-                    }]} 
+                    }]}
                     onPress={() => removeContact(contact.id)}
                     hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
                   >
@@ -178,11 +184,11 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
           ))}
 
           {/* Add Another Contact Button */}
-          <TouchableOpacity style={[styles.addContactButton, { 
-            borderRadius: scale(18), 
-            paddingVertical: vscale(12), 
-            paddingHorizontal: spacing(16), 
-            marginBottom: vscale(18), 
+          <TouchableOpacity style={[styles.addContactButton, {
+            borderRadius: scale(18),
+            paddingVertical: vscale(12),
+            paddingHorizontal: spacing(16),
+            marginBottom: vscale(18),
             gap: spacing(8),
             borderWidth: scale(1)
           }]} onPress={addContact}>
@@ -191,10 +197,10 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
           </TouchableOpacity>
 
           {/* Info Card */}
-          <View style={[styles.infoCard, { 
-            borderRadius: scale(16), 
-            paddingHorizontal: spacing(16), 
-            paddingVertical: vscale(14), 
+          <View style={[styles.infoCard, {
+            borderRadius: scale(16),
+            paddingHorizontal: spacing(16),
+            paddingVertical: vscale(14),
             marginBottom: vscale(24),
             borderWidth: scale(1),
             shadowOffset: { width: 0, height: vscale(2) },
@@ -215,6 +221,8 @@ const EmergencyContactsScreen = ({ navigation, route }) => {
             onPress={handleSaveContinue}
             variant="primary"
             fullWidth
+            loading={isLoading}
+            disabled={isLoading}
           />
 
           {/* Footer Text */}
@@ -232,7 +240,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-  
+
   scrollContent: {
     flexGrow: 1,
   },

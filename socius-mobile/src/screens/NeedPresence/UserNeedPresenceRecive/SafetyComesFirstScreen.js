@@ -43,10 +43,10 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
     const handleRequestTaken = (data) => {
       if (data.requestId === requestId) {
         showAlert(
-          'Request Closed', 
-          'Someone else has accepted this request.', 
-          [{ 
-            text: 'OK', 
+          'Request Closed',
+          'Someone else has accepted this request.',
+          [{
+            text: 'OK',
             onPress: () => {
               closeAlert();
               setTimeout(() => {
@@ -55,7 +55,7 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
                   routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
                 });
               }, 100);
-            } 
+            }
           }]
         );
       }
@@ -64,10 +64,10 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
     const handleRequestCancelled = (data) => {
       if (data.requestId === requestId) {
         showAlert(
-          'Request Cancelled', 
-          'The user has cancelled this request.', 
-          [{ 
-            text: 'OK', 
+          'Request Cancelled',
+          'The user has cancelled this request.',
+          [{
+            text: 'OK',
             onPress: () => {
               closeAlert();
               setTimeout(() => {
@@ -76,7 +76,7 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
                   routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
                 });
               }, 100);
-            } 
+            }
           }]
         );
       }
@@ -85,10 +85,10 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
     const handleRequestExpired = (data) => {
       if (data.requestId === requestId) {
         showAlert(
-          'Request Expired', 
-          'This request has expired.', 
-          [{ 
-            text: 'OK', 
+          'Request Expired',
+          'This request has expired.',
+          [{
+            text: 'OK',
             onPress: () => {
               closeAlert();
               setTimeout(() => {
@@ -97,7 +97,7 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
                   routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
                 });
               }, 100);
-            } 
+            }
           }]
         );
       }
@@ -118,8 +118,11 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
     };
   }, [requestId, navigation]);
 
+  const [isLoading, setIsLoading] = useState(false);
   const handleContinue = async () => {
+    if (isLoading) return;
     try {
+      setIsLoading(true);
       const auth = await loadAuth();
       const token = auth?.accessToken;
       if (!token) return;
@@ -128,13 +131,13 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
       if (response?.success && response?.data?.request) {
         const req = response.data.request;
         const status = String(req.status || '').toLowerCase();
-        
+
         const closedStatuses = ['accepted', 'matched', 'assigned', 'in_progress', 'cancelled', 'expired', 'completed', 'closed'];
-        
+
         if (closedStatuses.includes(status)) {
           let title = 'Request Closed';
           let message = 'This request is no longer active.';
-          
+
           if (status === 'cancelled') {
             title = 'Request Cancelled';
             message = 'The user has cancelled this request.';
@@ -177,50 +180,52 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
       const msg = error?.response?.data?.message?.toLowerCase() || '';
 
       if (status === 409 || status === 404 || msg.includes('taken') || msg.includes('accepted') || msg.includes('assigned') || msg.includes('no longer')) {
-         showAlert(
-            'Request Closed', 
-                   'Someone else has accepted this request.', 
-                   [{ 
-                     text: 'OK', 
-                     onPress: () => {
-                       closeAlert();
-                       setTimeout(() => {
-                         navigation.reset({
-                           index: 0,
-                           routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
-                         });
-                       }, 100);
-                     } 
-                   }]
-          );
-         return;
+        showAlert(
+          'Request Closed',
+          'Someone else has accepted this request.',
+          [{
+            text: 'OK',
+            onPress: () => {
+              closeAlert();
+              setTimeout(() => {
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
+                });
+              }, 100);
+            }
+          }]
+        );
+        return;
       }
+    } finally {
+      setIsLoading(false);
     }
-    
+
     navigation.navigate('LocalRequest', { requestId });
   };
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
-      <Header 
-        title="" 
+      <Header
+        title=""
         onBackPress={() => navigation.goBack()}
         style={[styles.header, { borderBottomWidth: 0 }]}
         titleStyle={[styles.headerTitle, { fontSize: ms(20) }]}
       />
-      
-      <ScrollView 
-        contentContainerStyle={[styles.scrollContent, { 
+
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, {
           paddingHorizontal: spacing(20),
           paddingTop: vscale(10),
           paddingBottom: vscale(40),
           alignItems: 'center'
-        }]} 
+        }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ width: contentWidth, alignItems: 'center' }}>
           <Text style={[styles.mainTitle, { fontSize: ms(24), marginBottom: vscale(16), marginTop: vscale(10) }]}>Your Safety Comes First</Text>
-          
+
           <Text style={[styles.subtitle, { fontSize: ms(14), marginBottom: vscale(24) }]}>
             You are choosing to be aware — not required to act.
           </Text>
@@ -231,12 +236,12 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
               <Text style={[styles.guidelineText, { fontSize: ms(15), paddingHorizontal: spacing(10) }]}>Do not intervene or confront anyone.</Text>
               <View style={[styles.guidelineLine, { height: scale(1), marginVertical: vscale(12) }]} />
             </View>
-            
+
             <View style={styles.guidelineItem}>
               <Text style={[styles.guidelineText, { fontSize: ms(15), paddingHorizontal: spacing(10) }]}>Leave immediately if you feel unsafe.</Text>
               <View style={[styles.guidelineLine, { height: scale(1), marginVertical: vscale(12) }]} />
             </View>
-            
+
             <View style={styles.guidelineItem}>
               <Text style={[styles.guidelineText, { fontSize: ms(15), paddingHorizontal: spacing(10) }]}>Contact authorities if the situation escalates.</Text>
             </View>
@@ -244,9 +249,9 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
 
           {/* Action Cards */}
           <View style={[styles.cardsContainer, { gap: vscale(16), marginBottom: vscale(32) }]}>
-            <View style={[styles.card, { 
-              borderRadius: scale(16), 
-              padding: spacing(16), 
+            <View style={[styles.card, {
+              borderRadius: scale(16),
+              padding: spacing(16),
               borderWidth: scale(1),
               shadowRadius: scale(8),
               elevation: scale(2)
@@ -264,9 +269,9 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
               </View>
             </View>
 
-            <View style={[styles.card, { 
-              borderRadius: scale(16), 
-              padding: spacing(16), 
+            <View style={[styles.card, {
+              borderRadius: scale(16),
+              padding: spacing(16),
               borderWidth: scale(1),
               shadowRadius: scale(8),
               elevation: scale(2)
@@ -284,9 +289,9 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
               </View>
             </View>
 
-            <View style={[styles.card, { 
-              borderRadius: scale(16), 
-              padding: spacing(16), 
+            <View style={[styles.card, {
+              borderRadius: scale(16),
+              padding: spacing(16),
               borderWidth: scale(1),
               shadowRadius: scale(8),
               elevation: scale(2)
@@ -308,17 +313,19 @@ const SafetyComesFirstScreen = ({ navigation, route }) => {
           <View style={styles.spacer} />
 
           {/* Buttons */}
-          <Button 
-            title="Continue" 
+          <Button
+            title="Continue"
             onPress={handleContinue}
             variant="primary"
             fullWidth
+            loading={isLoading}
+            disabled={isLoading}
             style={[styles.continueButton, { borderRadius: scale(30), marginBottom: vscale(12) }]}
           />
-          
-          <Button 
-            title="I'm Not Available" 
-            onPress={() => navigation.goBack()} 
+
+          <Button
+            title="I'm Not Available"
+            onPress={() => navigation.goBack()}
             variant="outline"
             fullWidth
             style={[styles.notAvailableButton, { marginBottom: vscale(12) }]}

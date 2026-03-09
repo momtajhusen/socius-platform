@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef, CommonActions } from '@react-navigation/native';
 import notifee, { EventType } from '@notifee/react-native';
 import { NativeEventEmitter, NativeModules } from 'react-native';
 import StackNavigator from './StackNavigator';
@@ -84,16 +84,16 @@ const AppNavigator = () => {
           try {
             const data = payload ? JSON.parse(payload) : {};
             const notification = { id: uuid, data };
-            
+
             // Wait for navigationRef to be ready
             if (navigationRef.isReady()) {
-               handleNotifeeNavigation(navigationRef, notification, { id: 'default' });
+              handleNotifeeNavigation(navigationRef, notification, { id: 'default' });
             } else {
-               setTimeout(() => {
-                 if (navigationRef.isReady()) {
-                    handleNotifeeNavigation(navigationRef, notification, { id: 'default' });
-                 }
-               }, 1000);
+              setTimeout(() => {
+                if (navigationRef.isReady()) {
+                  handleNotifeeNavigation(navigationRef, notification, { id: 'default' });
+                }
+              }, 1000);
             }
           } catch (e) {
             console.error('[AppNavigator] Error parsing call payload', e);
@@ -161,32 +161,44 @@ const AppNavigator = () => {
         let icon = 'bell-ring';
         let iconColor = '#DC5C69';
         let buttons = [{ text: 'OK', onPress: closeAlert }];
-        
+
         const lowerTitle = (title || '').toLowerCase();
         const lowerBody = (body || '').toLowerCase();
-        
+
         if (title.includes('Someone is coming') || (data.type === 'REQUEST_STATUS' && data.status === 'matched')) {
           icon = 'account-heart';
           iconColor = '#28C76F';
         } else if (
-           (lowerTitle.includes('verified') || lowerBody.includes('verified') || 
+          (lowerTitle.includes('verified') || lowerBody.includes('verified') ||
             lowerTitle.includes('approved') || lowerBody.includes('approved')) &&
-           !lowerTitle.includes('failed') && !lowerBody.includes('failed') &&
-           !lowerTitle.includes('rejected') && !lowerBody.includes('rejected')
+          !lowerTitle.includes('failed') && !lowerBody.includes('failed') &&
+          !lowerTitle.includes('rejected') && !lowerBody.includes('rejected')
         ) {
-            icon = 'check-circle';
-            iconColor = '#28C76F';
-            buttons = [{
-                text: 'OK',
-                onPress: () => {
-                  closeAlert();
-                  if (navigationRef.isReady()) {
-                    navigationRef.navigate('MainApp', { screen: 'HomeTab' });
-                  }
-                }
-            }];
+          icon = 'check-circle';
+          iconColor = '#28C76F';
+          buttons = [{
+            text: 'OK',
+            onPress: () => {
+              closeAlert();
+              if (navigationRef.isReady()) {
+                navigationRef.dispatch(
+                  CommonActions.reset({
+                    index: 0,
+                    routes: [
+                      {
+                        name: 'MainApp',
+                        state: {
+                          routes: [{ name: 'HomeTab' }]
+                        }
+                      }
+                    ],
+                  })
+                );
+              }
+            }
+          }];
         }
-        
+
         showAlert(title, body, buttons, icon, iconColor);
       }
     });

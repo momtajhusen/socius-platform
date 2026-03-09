@@ -119,7 +119,7 @@ const CancelRequestScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header 
+      <Header
         onBackPress={() => navigation.goBack()}
         rightComponent={
           <TouchableOpacity onPress={handleSettings} style={{ padding: scale(8) }}>
@@ -129,13 +129,13 @@ const CancelRequestScreen = ({ navigation, route }) => {
         style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
 
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={[styles.scrollContent, { alignItems: 'center' }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ width: contentWidth }}>
           {/* Dialog Card */}
-          <View style={[styles.dialogCard, { 
+          <View style={[styles.dialogCard, {
             borderRadius: scale(24),
             borderWidth: scale(1),
             paddingHorizontal: spacing(24),
@@ -151,9 +151,9 @@ const CancelRequestScreen = ({ navigation, route }) => {
                 colors={['#F2F4F7', '#E3E7EB']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={[styles.pauseGradient, { 
-                  width: scale(72), 
-                  height: scale(72), 
+                style={[styles.pauseGradient, {
+                  width: scale(72),
+                  height: scale(72),
                   borderRadius: scale(36),
                   shadowOffset: { width: 0, height: vscale(2) },
                   shadowRadius: scale(8),
@@ -181,104 +181,99 @@ const CancelRequestScreen = ({ navigation, route }) => {
 
           {/* Reason Selection */}
           <View style={{ width: '100%', marginBottom: vscale(24) }}>
-              <TouchableOpacity
+            <TouchableOpacity
+              style={[
+                styles.reasonOption,
+                { borderRadius: scale(14), paddingVertical: vscale(12), paddingHorizontal: spacing(14), marginBottom: vscale(10) },
+                cancelReason === CANCEL_REASONS.NO_HELPERS_NEARBY && styles.reasonOptionSelected,
+              ]}
+              onPress={() => setCancelReason(CANCEL_REASONS.NO_HELPERS_NEARBY)}
+              activeOpacity={0.85}
+            >
+              <Text
                 style={[
-                  styles.reasonOption,
-                  { borderRadius: scale(14), paddingVertical: vscale(12), paddingHorizontal: spacing(14), marginBottom: vscale(10) },
-                  cancelReason === CANCEL_REASONS.NO_HELPERS_NEARBY && styles.reasonOptionSelected,
+                  styles.reasonOptionText,
+                  { fontSize: ms(14) },
+                  cancelReason === CANCEL_REASONS.NO_HELPERS_NEARBY && styles.reasonOptionTextSelected,
                 ]}
-                onPress={() => setCancelReason(CANCEL_REASONS.NO_HELPERS_NEARBY)}
-                activeOpacity={0.85}
               >
-                <Text
-                  style={[
-                    styles.reasonOptionText,
-                    { fontSize: ms(14) },
-                    cancelReason === CANCEL_REASONS.NO_HELPERS_NEARBY && styles.reasonOptionTextSelected,
-                  ]}
-                >
-                  No helpers nearby
-                </Text>
-              </TouchableOpacity>
+                No helpers nearby
+              </Text>
+            </TouchableOpacity>
 
-              <TouchableOpacity
+            <TouchableOpacity
+              style={[
+                styles.reasonOption,
+                { borderRadius: scale(14), paddingVertical: vscale(12), paddingHorizontal: spacing(14), marginBottom: vscale(10) },
+                cancelReason === CANCEL_REASONS.NO_ONE_ACCEPTED && styles.reasonOptionSelected,
+              ]}
+              onPress={() => setCancelReason(CANCEL_REASONS.NO_ONE_ACCEPTED)}
+              activeOpacity={0.85}
+            >
+              <Text
                 style={[
-                  styles.reasonOption,
-                  { borderRadius: scale(14), paddingVertical: vscale(12), paddingHorizontal: spacing(14), marginBottom: vscale(10) },
-                  cancelReason === CANCEL_REASONS.NO_ONE_ACCEPTED && styles.reasonOptionSelected,
+                  styles.reasonOptionText,
+                  { fontSize: ms(14) },
+                  cancelReason === CANCEL_REASONS.NO_ONE_ACCEPTED && styles.reasonOptionTextSelected,
                 ]}
-                onPress={() => setCancelReason(CANCEL_REASONS.NO_ONE_ACCEPTED)}
-                activeOpacity={0.85}
               >
-                <Text
-                  style={[
-                    styles.reasonOptionText,
-                    { fontSize: ms(14) },
-                    cancelReason === CANCEL_REASONS.NO_ONE_ACCEPTED && styles.reasonOptionTextSelected,
-                  ]}
-                >
-                  No one accepted
-                </Text>
-              </TouchableOpacity>
+                No one accepted
+              </Text>
+            </TouchableOpacity>
 
-              <TouchableOpacity
+            <TouchableOpacity
+              style={[
+                styles.reasonOption,
+                { borderRadius: scale(14), paddingVertical: vscale(12), paddingHorizontal: spacing(14), marginBottom: vscale(10) },
+                cancelReason === CANCEL_REASONS.FOUND_HELP_ELSEWHERE && styles.reasonOptionSelected,
+              ]}
+              onPress={() => setCancelReason(CANCEL_REASONS.FOUND_HELP_ELSEWHERE)}
+              activeOpacity={0.85}
+            >
+              <Text
                 style={[
-                  styles.reasonOption,
-                  { borderRadius: scale(14), paddingVertical: vscale(12), paddingHorizontal: spacing(14), marginBottom: vscale(10) },
-                  cancelReason === CANCEL_REASONS.FOUND_HELP_ELSEWHERE && styles.reasonOptionSelected,
+                  styles.reasonOptionText,
+                  { fontSize: ms(14) },
+                  cancelReason === CANCEL_REASONS.FOUND_HELP_ELSEWHERE && styles.reasonOptionTextSelected,
                 ]}
-                onPress={() => setCancelReason(CANCEL_REASONS.FOUND_HELP_ELSEWHERE)}
-                activeOpacity={0.85}
               >
-                <Text
-                  style={[
-                    styles.reasonOptionText,
-                    { fontSize: ms(14) },
-                    cancelReason === CANCEL_REASONS.FOUND_HELP_ELSEWHERE && styles.reasonOptionTextSelected,
-                  ]}
-                >
-                  Found help elsewhere
-                </Text>
-              </TouchableOpacity>
+                Found help elsewhere
+              </Text>
+            </TouchableOpacity>
 
-              <TouchableOpacity
+            <TouchableOpacity
+              style={[
+                styles.reasonOption,
+                { borderRadius: scale(14), paddingVertical: vscale(12), paddingHorizontal: spacing(14) },
+                cancelReason === CANCEL_REASONS.CHANGE_OF_PLANS && styles.reasonOptionSelected,
+              ]}
+              onPress={() => setCancelReason(CANCEL_REASONS.CHANGE_OF_PLANS)}
+              activeOpacity={0.85}
+            >
+              <Text
                 style={[
-                  styles.reasonOption,
-                  { borderRadius: scale(14), paddingVertical: vscale(12), paddingHorizontal: spacing(14) },
-                  cancelReason === CANCEL_REASONS.CHANGE_OF_PLANS && styles.reasonOptionSelected,
+                  styles.reasonOptionText,
+                  { fontSize: ms(14) },
+                  cancelReason === CANCEL_REASONS.CHANGE_OF_PLANS && styles.reasonOptionTextSelected,
                 ]}
-                onPress={() => setCancelReason(CANCEL_REASONS.CHANGE_OF_PLANS)}
-                activeOpacity={0.85}
               >
-                <Text
-                  style={[
-                    styles.reasonOptionText,
-                    { fontSize: ms(14) },
-                    cancelReason === CANCEL_REASONS.CHANGE_OF_PLANS && styles.reasonOptionTextSelected,
-                  ]}
-                >
-                  Change of plans
-                </Text>
-              </TouchableOpacity>
+                Change of plans
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {/* Spacer */}
           <View style={[styles.spacer, { height: vscale(20) }]} />
 
-          {/* Cancel Request Button */}
-          <View style={{ opacity: submitting ? 0.7 : 1 }}>
+          <View style={{ width: '100%' }}>
             <Button
-              title={submitting ? 'Cancelling...' : 'Cancel Request'}
+              title="Cancel Request"
               onPress={handleCancelRequest}
               variant="gradient"
               fullWidth
+              loading={submitting}
               disabled={submitting}
             />
-            {submitting && (
-              <View style={styles.loadingOverlay}>
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              </View>
-            )}
           </View>
 
           {/* Keep Active Button */}
@@ -448,15 +443,6 @@ const styles = StyleSheet.create({
   spacer: {
   },
 
-  loadingOverlay: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 
   // ===== FOOTER =====
   footerSection: {

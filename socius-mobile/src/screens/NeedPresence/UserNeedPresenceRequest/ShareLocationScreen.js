@@ -184,9 +184,9 @@ const ShareLocationScreen = ({ navigation, route }) => {
 
       if (status === 404 && error.response.data?.code === 'NO_HELPERS_FOUND') {
         const requestData = error.response.data?.data?.request;
-        navigation.navigate('RequestShared', { 
+        navigation.navigate('RequestShared', {
           requestId: requestData?._id || requestData?.id,
-          initialNoHelpers: true 
+          initialNoHelpers: true
         });
         return;
       }
@@ -266,21 +266,14 @@ const ShareLocationScreen = ({ navigation, route }) => {
             </View>
           </View>
 
-          <TouchableOpacity 
-            style={[styles.actionButton, { marginTop: vscale(8), marginBottom: vscale(16), borderRadius: scale(30), shadowRadius: scale(8), elevation: scale(5) }]} 
-            activeOpacity={0.9}
+          <Button
+            title="Share Presence Request"
             onPress={handleSharePresenceRequest}
+            variant="gradient"
+            loading={submitting}
             disabled={submitting}
-          >
-            <LinearGradient
-              colors={['#D84D42', '#B93A30']}
-              style={[styles.gradientBtn, { paddingVertical: vscale(16), borderRadius: scale(30) }]}
-            >
-              <Text style={[styles.btnText, { fontSize: ms(16) }]}>
-                {submitting ? 'Sharing...' : 'Share Presence Request'}
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
+            style={[styles.actionButton, { marginTop: vscale(8), marginBottom: vscale(16), borderRadius: scale(30), shadowRadius: scale(8), elevation: scale(5) }]}
+          />
 
           <TouchableOpacity onPress={() => setCancelModalVisible(true)} style={[styles.footerLink, { padding: scale(8) }]}>
             <Text style={[styles.footerText, { fontSize: ms(14) }]}>Cancel and go back</Text>
@@ -454,7 +447,7 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 14,
     color: '#666666',
-    textDecorationLine: 'none', 
+    textDecorationLine: 'none',
   },
 });
 

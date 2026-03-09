@@ -30,11 +30,15 @@ const AvailabilityRolesScreen = ({ navigation }) => {
     'No expectations'
   ];
 
+  const [isLoading, setIsLoading] = useState(false);
   const handleUnderstand = async () => {
     try {
+      setIsLoading(true);
       await AsyncStorage.setItem('HAS_COMPLETED_ONBOARDING', 'true');
     } catch (e) {
       // ignore storage errors and proceed
+    } finally {
+      setIsLoading(false);
     }
     navigation.reset({
       index: 0,
@@ -44,17 +48,17 @@ const AvailabilityRolesScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      
-      <ScrollView 
+
+      <ScrollView
         contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(16), paddingTop: vscale(35), paddingBottom: vscale(30) }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ width: contentWidth }}>
           {/* Logo Header */}
           <View style={[styles.headerSection, { marginBottom: vscale(28) }]}>
-            <Image 
-              source={require('../../assets/icons/icon-03.png')} 
-              style={{ width: scale(32), height: scale(32), resizeMode: 'contain', marginRight: spacing(8) }} 
+            <Image
+              source={require('../../assets/icons/icon-03.png')}
+              style={{ width: scale(32), height: scale(32), resizeMode: 'contain', marginRight: spacing(8) }}
             />
             <Text style={[styles.logoText, { fontSize: ms(28) }]}>Socius</Text>
           </View>
@@ -68,9 +72,9 @@ const AvailabilityRolesScreen = ({ navigation }) => {
           {/* Cards Container */}
           <View style={[styles.cardsContainer, { marginBottom: vscale(16), gap: vscale(12) }]}>
             {cards.map((card, index) => (
-              <View key={index} style={[styles.card, { 
-                borderRadius: scale(20), 
-                paddingHorizontal: spacing(16), 
+              <View key={index} style={[styles.card, {
+                borderRadius: scale(20),
+                paddingHorizontal: spacing(16),
                 paddingVertical: vscale(16),
                 borderWidth: scale(1),
                 shadowOffset: { width: 0, height: vscale(2) },
@@ -85,10 +89,10 @@ const AvailabilityRolesScreen = ({ navigation }) => {
           </View>
 
           {/* Bullet Points Card */}
-          <View style={[styles.bulletCard, { 
-            borderRadius: scale(20), 
-            paddingHorizontal: spacing(16), 
-            paddingVertical: vscale(16), 
+          <View style={[styles.bulletCard, {
+            borderRadius: scale(20),
+            paddingHorizontal: spacing(16),
+            paddingVertical: vscale(16),
             marginBottom: vscale(24),
             shadowOffset: { width: 0, height: vscale(2) },
             shadowRadius: scale(8),
@@ -108,6 +112,8 @@ const AvailabilityRolesScreen = ({ navigation }) => {
             onPress={handleUnderstand}
             variant="primary"
             fullWidth
+            loading={isLoading}
+            disabled={isLoading}
           />
 
           {/* Footer Text */}
@@ -125,7 +131,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-  
+
   scrollContent: {
     flexGrow: 1,
   },

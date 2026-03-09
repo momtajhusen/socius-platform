@@ -50,13 +50,13 @@ const OTPVerificationScreen = ({ navigation, route }) => {
   };
 
   const { phone, countryCode, otp: devOtp } = route?.params || {};
-  
+
   // Animation value for the OTP overlay
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(-20)).current;
 
   useEffect(() => {
-    if (__DEV__ && devOtp) {
+    if (devOtp) {
       Animated.parallel([
         Animated.timing(fadeAnim, {
           toValue: 1,
@@ -74,12 +74,12 @@ const OTPVerificationScreen = ({ navigation, route }) => {
 
   // If in DEV mode and we have the OTP from previous screen, show it in a persistent overlay
   const renderDevOtpOverlay = () => {
-    if (__DEV__ && devOtp) {
+    if (devOtp) {
       return (
-        <Animated.View 
+        <Animated.View
           style={[
-            styles.devOtpContainer, 
-            { 
+            styles.devOtpContainer,
+            {
               opacity: fadeAnim,
               transform: [{ translateY: slideAnim }]
             }
@@ -93,10 +93,10 @@ const OTPVerificationScreen = ({ navigation, route }) => {
                 const digits = code.split('');
                 setOtp(digits);
                 Keyboard.dismiss();
-              } catch {}
+              } catch { }
             }}
           >
-            <Text style={styles.devOtpText}>OTP: {devOtp} • Tap to fill</Text>
+            <Text style={styles.devOtpText}>OTP: {devOtp}</Text>
           </TouchableOpacity>
         </Animated.View>
       );
@@ -227,17 +227,17 @@ const OTPVerificationScreen = ({ navigation, route }) => {
       let appVersion = null;
       try {
         deviceModel = Device.modelName || null;
-      } catch (e) {}
+      } catch (e) { }
       try {
         if (Platform.OS === 'android') {
           deviceId = Application.androidId || null;
         } else if (Platform.OS === 'ios') {
           deviceId = Application.iosIdForVendor || null;
         }
-      } catch (e) {}
+      } catch (e) { }
       try {
         appVersion = Application.nativeApplicationVersion || null;
-      } catch (e) {}
+      } catch (e) { }
 
       const response = await verifyOtpApi({
         phone,
@@ -261,12 +261,10 @@ const OTPVerificationScreen = ({ navigation, route }) => {
 
       if (data?.accessToken) {
         // Cancel the persistent OTP notification
-        if (__DEV__) {
-          try {
-            await notifee.cancelNotification('dev_otp_notification');
-          } catch (e) {
-            console.log('Failed to cancel dev OTP notification', e);
-          }
+        try {
+          await notifee.cancelNotification('dev_otp_notification');
+        } catch (e) {
+          console.log('Failed to cancel dev OTP notification', e);
         }
 
         await saveAuth({
@@ -377,99 +375,98 @@ const OTPVerificationScreen = ({ navigation, route }) => {
     <View style={{ flex: 1 }}>
       {renderDevOtpOverlay()}
       <SafeAreaView style={styles.container}>
-        <Header 
-          title="" 
-          onBackPress={() => navigation.goBack()} 
+        <Header
+          title=""
+          onBackPress={() => navigation.goBack()}
           style={{ borderBottomWidth: 0 }}
         />
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={[styles.content, { alignItems: 'center', paddingHorizontal: spacing(20), paddingTop: vscale(32) }]}>        
-          <View style={{ width: contentWidth }}>
-            <View style={[styles.titleSection, { marginBottom: vscale(36) }]}>
-              <Text style={[styles.mainTitle, { fontSize: ms(28), lineHeight: ms(36) }]}>Enter verification code</Text>
-              <Text style={[styles.subtitle, { fontSize: ms(16), lineHeight: ms(24) }]}>We've sent a 6-digit code to your phone.</Text>
-            </View>
-            <View style={[styles.otpContainer, { gap: spacing(10), marginBottom: vscale(20) }]}>
-              {otp.map((digit, index) => (
-                <TextInput
-                  key={index}
-                  ref={ref => otpInputs.current[index] = ref}
-                  style={[styles.otpInput, { 
-                    width: otpSize, 
-                    height: otpSize, 
-                    fontSize: otpFont, 
-                    borderRadius: 10, 
-                    borderWidth: scale(2),
-                    shadowOffset: { width: 0, height: vscale(2) },
-                    shadowRadius: scale(4),
-                    elevation: scale(2)
-                  }]}
-                  maxLength={1}
-                  keyboardType="number-pad"
-                  value={digit}
-                  onChangeText={(value) => handleOTPChange(value, index)}
-                  onFocus={() => {
-                    const ref = otpInputs.current[index];
-                    if (ref) {
-                      const length = digit ? digit.length : 0;
-                      ref.setNativeProps({ selection: { start: length, end: length } });
-                    }
-                  }}
-                  onSelectionChange={({ nativeEvent }) => {
-                    const { selection } = nativeEvent;
-                    if (digit && selection.start === 0 && selection.end === 0) {
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+          <View style={[styles.content, { alignItems: 'center', paddingHorizontal: spacing(20), paddingTop: vscale(32) }]}>
+            <View style={{ width: contentWidth }}>
+              <View style={[styles.titleSection, { marginBottom: vscale(36) }]}>
+                <Text style={[styles.mainTitle, { fontSize: ms(28), lineHeight: ms(36) }]}>Enter verification code</Text>
+                <Text style={[styles.subtitle, { fontSize: ms(16), lineHeight: ms(24) }]}>We've sent a 6-digit code to your phone.</Text>
+              </View>
+              <View style={[styles.otpContainer, { gap: spacing(10), marginBottom: vscale(20) }]}>
+                {otp.map((digit, index) => (
+                  <TextInput
+                    key={index}
+                    ref={ref => otpInputs.current[index] = ref}
+                    style={[styles.otpInput, {
+                      width: otpSize,
+                      height: otpSize,
+                      fontSize: otpFont,
+                      borderRadius: 10,
+                      borderWidth: scale(2),
+                      shadowOffset: { width: 0, height: vscale(2) },
+                      shadowRadius: scale(4),
+                      elevation: scale(2)
+                    }]}
+                    maxLength={1}
+                    keyboardType="number-pad"
+                    value={digit}
+                    onChangeText={(value) => handleOTPChange(value, index)}
+                    onFocus={() => {
                       const ref = otpInputs.current[index];
                       if (ref) {
-                        ref.setNativeProps({ selection: { start: 1, end: 1 } });
+                        const length = digit ? digit.length : 0;
+                        ref.setNativeProps({ selection: { start: length, end: length } });
                       }
-                    }
-                  }}
-                  onKeyPress={({ nativeEvent }) => {
-                    if (nativeEvent.key === 'Backspace') {
-                      handleBackspace(index);
-                    }
-                  }}
-                  placeholder=""
-                  placeholderTextColor="#E8EAED"
-                />
-              ))}
-            </View>
-            {otpError ? (
-              <Text style={[styles.errorText, { fontSize: ms(13), marginBottom: vscale(24) }]}>
-                {otpError}
-              </Text>
-            ) : null}
-            <View style={styles.resendSection}>
-              <Text style={[styles.resendLabel, { fontSize: ms(14), marginBottom: vscale(12) }]}>Didn't receive the code?</Text>
-              <TouchableOpacity 
-                onPress={handleResendOTP}
-                disabled={!canResend || isResending}
-                style={[
-                  styles.resendButtonContainer,
-                  (!canResend || isResending) && styles.resendButtonDisabled,
-                  { paddingHorizontal: spacing(24), paddingVertical: vscale(10), borderRadius: scale(24), marginBottom: vscale(8), borderWidth: scale(2) }
-                ]}
-              >
-                <Text style={[styles.resendButton, { fontSize: ms(16) }]}>
-                  {isResending ? 'Resending...' : 'Resend OTP'}
+                    }}
+                    onSelectionChange={({ nativeEvent }) => {
+                      const { selection } = nativeEvent;
+                      if (digit && selection.start === 0 && selection.end === 0) {
+                        const ref = otpInputs.current[index];
+                        if (ref) {
+                          ref.setNativeProps({ selection: { start: 1, end: 1 } });
+                        }
+                      }
+                    }}
+                    onKeyPress={({ nativeEvent }) => {
+                      if (nativeEvent.key === 'Backspace') {
+                        handleBackspace(index);
+                      }
+                    }}
+                    placeholder=""
+                    placeholderTextColor="#E8EAED"
+                  />
+                ))}
+              </View>
+              {otpError ? (
+                <Text style={[styles.errorText, { fontSize: ms(13), marginBottom: vscale(24) }]}>
+                  {otpError}
                 </Text>
-              </TouchableOpacity>
-              {!canResend && (
-                <Text style={[styles.timerText, { fontSize: ms(14) }]}>Resend available in {timer}s</Text>
-              )}
+              ) : null}
+              <View style={styles.resendSection}>
+                <Text style={[styles.resendLabel, { fontSize: ms(14), marginBottom: vscale(12) }]}>Didn't receive the code?</Text>
+                <Button
+                  title="Resend OTP"
+                  onPress={handleResendOTP}
+                  variant="outline"
+                  loading={isResending}
+                  disabled={!canResend || isResending}
+                  style={[
+                    styles.resendButtonContainer,
+                    (!canResend || isResending) && styles.resendButtonDisabled,
+                    { borderRadius: scale(24), marginBottom: vscale(8) }
+                  ]}
+                />
+                {!canResend && (
+                  <Text style={[styles.timerText, { fontSize: ms(14) }]}>Resend available in {timer}s</Text>
+                )}
+              </View>
             </View>
           </View>
+        </ScrollView>
+        <View style={[styles.footer, { paddingHorizontal: spacing(20), paddingVertical: vscale(16), paddingBottom: vscale(24), backgroundColor: '#FFFFFF' }]}>
+          <Button
+            title="Verify"
+            onPress={handleVerify}
+            loading={isVerifying}
+            disabled={!otpFilled || isVerifying || isResending}
+            fullWidth
+          />
         </View>
-      </ScrollView>
-      <View style={[styles.footer, { paddingHorizontal: spacing(20), paddingVertical: vscale(16), paddingBottom: vscale(24), backgroundColor: '#FFFFFF' }]}>
-        <Button 
-          title="Verify" 
-          onPress={handleVerify}
-          loading={isVerifying}
-          disabled={!otpFilled || isVerifying || isResending}
-          fullWidth
-        />
-      </View>
       </SafeAreaView>
       <CustomAlert
         visible={alertVisible}
@@ -489,12 +486,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-  
+
   content: {
     flex: 1,
     justifyContent: 'flex-start',
   },
-  
+
   // ===== TITLE SECTION =====
   titleSection: {
     alignItems: 'center',

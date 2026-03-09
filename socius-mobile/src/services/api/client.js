@@ -1,6 +1,9 @@
 import axios from 'axios';
+import { Platform } from 'react-native';
 
-const LOCAL_API = 'http://127.0.0.1:48080/api';
+// Use environment variable if available (e.g., from .env) or fallback to local IP
+// Note: 192.168.1.79 is your machine's local IP which works for both emulators and physical devices
+const LOCAL_API = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://192.168.1.79:48080/api';
 const LIVE_API = 'https://socius-platform.onrender.com/api';
 
 // __DEV__ is true in Expo dev, false in APK/production build

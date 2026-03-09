@@ -18,6 +18,7 @@ const validate = (schema, source = 'body') => {
         field: d.path.join('.'),
         message: d.message.replace(/['"]/g, ''),
       }))
+      console.error('Validation failed for', req.originalUrl, ':', errors);
       return badRequest(res, 'Validation failed', errors)
     }
 
@@ -32,16 +33,16 @@ const schemas = {
   // Auth
   sendOtp: Joi.object({
     phone: Joi.string()
-      .pattern(/^[6-9]\d{9}$/)
+      .pattern(/^\d{7,11}$/)
       .required()
       .messages({
-        'string.pattern.base': 'Enter a valid 10-digit Indian mobile number',
+        'string.pattern.base': 'Enter a valid mobile number (7-11 digits)',
       }),
     countryCode: Joi.string().default('+91'),
   }),
 
   verifyOtp: Joi.object({
-    phone: Joi.string().pattern(/^[6-9]\d{9}$/).required(),
+    phone: Joi.string().pattern(/^\d{7,11}$/).required(),
     otp: Joi.string().length(6).pattern(/^\d+$/).required().messages({
       'string.length': 'OTP must be 6 digits',
       'string.pattern.base': 'OTP must be numeric',

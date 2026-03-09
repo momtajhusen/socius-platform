@@ -13,9 +13,9 @@ import { useResponsive } from '../../../utils/responsive';
 
 const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
   const { contentWidth, ms, spacing, vscale, scale } = useResponsive();
-  
+
   const { requestId: paramRequestId, category: paramCategory, description: paramDescription, distanceMeters: paramDistance, area: paramArea } = route.params || {};
-  
+
   const [loading, setLoading] = useState(false);
   const [requestData, setRequestData] = useState({
     category: paramCategory,
@@ -56,10 +56,10 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
     const handleRequestTaken = (data) => {
       if (data.requestId === requestId) {
         showAlert(
-          'Request Closed', 
-          'Someone else has accepted this request.', 
-          [{ 
-            text: 'OK', 
+          'Request Closed',
+          'Someone else has accepted this request.',
+          [{
+            text: 'OK',
             onPress: () => {
               closeAlert();
               setTimeout(() => {
@@ -68,7 +68,7 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
                   routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
                 });
               }, 100);
-            } 
+            }
           }]
         );
       }
@@ -77,10 +77,10 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
     const handleRequestCancelled = (data) => {
       if (data.requestId === requestId) {
         showAlert(
-          'Request Cancelled', 
-          'The user has cancelled this request.', 
-          [{ 
-            text: 'OK', 
+          'Request Cancelled',
+          'The user has cancelled this request.',
+          [{
+            text: 'OK',
             onPress: () => {
               closeAlert();
               setTimeout(() => {
@@ -89,7 +89,7 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
                   routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
                 });
               }, 100);
-            } 
+            }
           }]
         );
       }
@@ -98,10 +98,10 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
     const handleRequestExpired = (data) => {
       if (data.requestId === requestId) {
         showAlert(
-          'Request Expired', 
-          'This request has expired.', 
-          [{ 
-            text: 'OK', 
+          'Request Expired',
+          'This request has expired.',
+          [{
+            text: 'OK',
             onPress: () => {
               closeAlert();
               setTimeout(() => {
@@ -110,7 +110,7 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
                   routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
                 });
               }, 100);
-            } 
+            }
           }]
         );
       }
@@ -153,7 +153,7 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
           if (closedStatuses.includes(status)) {
             let title = 'Request Closed';
             let message = 'This request is no longer active.';
-            
+
             if (status === 'cancelled') {
               title = 'Request Cancelled';
               message = 'The user has cancelled this request.';
@@ -210,11 +210,13 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
     fetchRequestDetails();
   }, [requestId]);
 
+  const [isProcessing, setIsProcessing] = useState(false);
   const handleOpenDetails = async () => {
     // Check request status before navigating
-    if (loading) return;
+    if (loading || isProcessing) return;
 
     try {
+      setIsProcessing(true);
       const auth = await loadAuth();
       const token = auth?.accessToken;
       if (!token) return;
@@ -223,13 +225,13 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
       if (response?.success && response?.data?.request) {
         const req = response.data.request;
         const status = String(req.status || '').toLowerCase();
-        
+
         const closedStatuses = ['accepted', 'matched', 'assigned', 'in_progress', 'cancelled', 'expired', 'completed', 'closed'];
-        
+
         if (closedStatuses.includes(status)) {
           let title = 'Request Closed';
           let message = 'This request is no longer active.';
-          
+
           if (status === 'cancelled') {
             title = 'Request Cancelled';
             message = 'The user has cancelled this request.';
@@ -270,22 +272,24 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
       const msg = error?.response?.data?.message?.toLowerCase() || '';
 
       if (status === 409 || status === 404 || msg.includes('taken') || msg.includes('accepted') || msg.includes('assigned') || msg.includes('no longer')) {
-         showAlert(
-            'Request Closed',
-            'Someone else has accepted this request.',
-            [{
-              text: 'OK',
-              onPress: () => {
-                closeAlert();
-                navigation.reset({
-                  index: 0,
-                  routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
-                });
-              }
-            }]
-          );
-         return;
+        showAlert(
+          'Request Closed',
+          'Someone else has accepted this request.',
+          [{
+            text: 'OK',
+            onPress: () => {
+              closeAlert();
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
+              });
+            }
+          }]
+        );
+        return;
       }
+    } finally {
+      setIsProcessing(false);
     }
 
     navigation.navigate('SafetyComesFirst', {
@@ -297,8 +301,11 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
     });
   };
 
+  const [isDeclining, setIsDeclining] = useState(false);
   const handleNotAvailable = async () => {
+    if (isDeclining) return;
     try {
+      setIsDeclining(true);
       const auth = await loadAuth();
       const token = auth?.accessToken;
       if (token && requestId) {
@@ -307,6 +314,7 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
     } catch (error) {
       console.error('Failed to decline request:', error);
     } finally {
+      setIsDeclining(false);
       navigation.reset({
         index: 0,
         routes: [{ name: 'MainApp', params: { screen: 'HomeTab' } }],
@@ -320,7 +328,7 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
         onBackPress={() => navigation.goBack()}
         style={{ borderBottomWidth: scale(1), borderBottomColor: '#E8EAED' }}
       />
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={[styles.scroll, {
           paddingHorizontal: spacing(20),
           paddingTop: vscale(20),
@@ -472,6 +480,8 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
               onPress={handleOpenDetails}
               variant="gradient"
               fullWidth
+              loading={isProcessing}
+              disabled={isProcessing}
             />
           </View>
 
@@ -480,6 +490,8 @@ const SomeoneNeedsHelpScreen = ({ navigation, route }) => {
             onPress={handleNotAvailable}
             variant="white"
             fullWidth
+            loading={isDeclining}
+            disabled={isDeclining || isProcessing}
           />
         </View>
       </ScrollView>

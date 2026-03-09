@@ -88,7 +88,7 @@ const IdentityVerificationScreen = ({ navigation }) => {
     try {
       // Request permission first to avoid "lateinit property imageLibraryLauncher has not been initialized" error
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      
+
       if (status !== 'granted') {
         Alert.alert('Permission Denied', 'Media library permission is required to upload a document.');
         return;
@@ -176,6 +176,8 @@ const IdentityVerificationScreen = ({ navigation }) => {
     setSelfieUploaded(false);
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleSubmitForReview = async () => {
     if (!governmentIDUploaded || !selfieUploaded) {
       Alert.alert('Required', 'Please upload both government ID and a selfie.');
@@ -183,9 +185,11 @@ const IdentityVerificationScreen = ({ navigation }) => {
     }
 
     try {
+      setIsSubmitting(true);
       const { accessToken } = await loadAuth();
       if (!accessToken) {
         Alert.alert('Session expired', 'Please login again to continue.');
+        setIsSubmitting(false);
         return;
       }
 
@@ -198,6 +202,7 @@ const IdentityVerificationScreen = ({ navigation }) => {
         const message =
           result?.message || 'Failed to submit documents for review.';
         Alert.alert('Error', message);
+        setIsSubmitting(false);
         return;
       }
 
@@ -209,6 +214,9 @@ const IdentityVerificationScreen = ({ navigation }) => {
       const message =
         apiMessage || 'Something went wrong while submitting documents.';
       Alert.alert('Error', message);
+      setIsSubmitting(false);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -221,16 +229,16 @@ const IdentityVerificationScreen = ({ navigation }) => {
           ref={cameraRef}
         />
         <View style={[styles.cameraOverlay, { paddingBottom: vscale(40) }]}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[styles.closeCameraButton, { top: vscale(40), left: spacing(20), width: scale(44), height: scale(44), borderRadius: scale(22) }]}
             onPress={handleCancelCamera}
           >
             <Icon name="close" size={scale(30)} color="#FFF" />
           </TouchableOpacity>
-          
+
           <View style={[styles.selfieGuide, { width: scale(250), height: scale(350), borderRadius: scale(125), borderWidth: scale(2) }]} />
-          
-          <TouchableOpacity 
+
+          <TouchableOpacity
             style={[styles.captureButton, { bottom: vscale(40), width: scale(70), height: scale(70), borderRadius: scale(35), borderWidth: scale(5) }]}
             onPress={handleCaptureSelfie}
           >
@@ -243,9 +251,9 @@ const IdentityVerificationScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header 
-        title="" 
-        onBackPress={() => navigation.goBack()} 
+      <Header
+        title=""
+        onBackPress={() => navigation.goBack()}
         style={{ borderBottomWidth: 0 }}
       />
 
@@ -286,16 +294,16 @@ const IdentityVerificationScreen = ({ navigation }) => {
           </View>
         </View>
       </Modal>
-      
-      <ScrollView 
+
+      <ScrollView
         contentContainerStyle={[styles.scrollContent, { alignItems: 'center', paddingHorizontal: spacing(20), paddingTop: vscale(10), paddingBottom: vscale(130) }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ width: contentWidth }}>
           {/* Main Card */}
-          <View style={[styles.mainCard, { 
-            paddingVertical: vscale(30), 
-            paddingHorizontal: spacing(20), 
+          <View style={[styles.mainCard, {
+            paddingVertical: vscale(30),
+            paddingHorizontal: spacing(20),
             borderRadius: scale(32),
             borderWidth: scale(1),
             shadowOffset: { width: 0, height: vscale(4) },
@@ -311,12 +319,12 @@ const IdentityVerificationScreen = ({ navigation }) => {
             <View style={[styles.stepsContainer, { gap: vscale(16) }]}>
               {/* Government ID Card */}
               <View style={[
-                styles.stepCard, 
+                styles.stepCard,
                 { padding: spacing(16), borderRadius: scale(24), borderWidth: scale(1), borderColor: '#F1F3F5', elevation: 2, shadowColor: '#000', shadowOpacity: 0.05, shadowOffset: { width: 0, height: 2 }, shadowRadius: 4 }
               ]}>
                 <View style={[styles.stepHeader, { marginBottom: vscale(16) }]}>
                   <View style={[
-                    styles.stepIconContainer, 
+                    styles.stepIconContainer,
                     { width: scale(56), height: scale(44), borderRadius: scale(8), marginRight: spacing(14), backgroundColor: '#F8F9FA', borderWidth: 1, borderColor: '#E8EAED' }
                   ]}>
                     <Icon name="account-card-outline" size={scale(32)} color="#4A5568" />
@@ -327,28 +335,28 @@ const IdentityVerificationScreen = ({ navigation }) => {
                   </View>
                 </View>
 
-              {governmentIDUploaded && governmentIDImage ? (
-                <View style={[styles.previewCard, { borderRadius: scale(16), marginBottom: vscale(12), padding: spacing(10), borderWidth: scale(1) }]}>
-                  <Image 
-                    source={{ uri: governmentIDImage }} 
-                    style={[styles.previewImage, { height: vscale(160), borderRadius: scale(12) }]} 
-                    resizeMode="cover"
-                  />
-                  <View style={[styles.previewActions, { marginTop: vscale(10) }]}>
-                    <TouchableOpacity onPress={handleRemoveGovernmentID} style={[styles.previewActionButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(12), borderRadius: scale(20), borderWidth: scale(1) }]}>
-                      <Text style={[styles.previewActionText, { fontSize: smallFont(13) }]}>Remove</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={handleUploadDocument} style={[styles.previewPrimaryButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(12), borderRadius: scale(20) }]}>
-                      <Text style={[styles.previewPrimaryText, { fontSize: smallFont(13) }]}>Change</Text>
-                    </TouchableOpacity>
+                {governmentIDUploaded && governmentIDImage ? (
+                  <View style={[styles.previewCard, { borderRadius: scale(16), marginBottom: vscale(12), padding: spacing(10), borderWidth: scale(1) }]}>
+                    <Image
+                      source={{ uri: governmentIDImage }}
+                      style={[styles.previewImage, { height: vscale(160), borderRadius: scale(12) }]}
+                      resizeMode="cover"
+                    />
+                    <View style={[styles.previewActions, { marginTop: vscale(10) }]}>
+                      <TouchableOpacity onPress={handleRemoveGovernmentID} style={[styles.previewActionButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(12), borderRadius: scale(20), borderWidth: scale(1) }]}>
+                        <Text style={[styles.previewActionText, { fontSize: smallFont(13) }]}>Remove</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={handleUploadDocument} style={[styles.previewPrimaryButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(12), borderRadius: scale(20) }]}>
+                        <Text style={[styles.previewPrimaryText, { fontSize: smallFont(13) }]}>Change</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
-                </View>
-              ) : null}
+                ) : null}
 
-                <TouchableOpacity 
-                  style={[styles.actionButton, { 
-                    paddingVertical: vscale(12), 
-                    borderRadius: scale(25), 
+                <TouchableOpacity
+                  style={[styles.actionButton, {
+                    paddingVertical: vscale(12),
+                    borderRadius: scale(25),
                     backgroundColor: '#E85555',
                     borderWidth: 0,
                     shadowColor: '#E85555',
@@ -356,7 +364,7 @@ const IdentityVerificationScreen = ({ navigation }) => {
                     shadowOpacity: 0.3,
                     shadowRadius: 6,
                     elevation: 4
-                  }]} 
+                  }]}
                   onPress={handleUploadDocument}
                 >
                   <Text style={[styles.actionButtonText, { fontSize: bodyFont(16), color: '#FFFFFF', fontWeight: '600' }]}>
@@ -367,12 +375,12 @@ const IdentityVerificationScreen = ({ navigation }) => {
 
               {/* Selfie Card */}
               <View style={[
-                styles.stepCard, 
+                styles.stepCard,
                 { padding: spacing(16), borderRadius: scale(24), borderWidth: scale(1), borderColor: '#F1F3F5', elevation: 2, shadowColor: '#000', shadowOpacity: 0.05, shadowOffset: { width: 0, height: 2 }, shadowRadius: 4 }
               ]}>
                 <View style={[styles.stepHeader, { marginBottom: vscale(16) }]}>
                   <View style={[
-                    styles.stepIconContainer, 
+                    styles.stepIconContainer,
                     { width: scale(56), height: scale(44), borderRadius: scale(8), marginRight: spacing(14), backgroundColor: '#F8F9FA', borderWidth: 1, borderColor: '#E8EAED' }
                   ]}>
                     <Icon name="camera-outline" size={scale(32)} color="#4A5568" />
@@ -383,28 +391,28 @@ const IdentityVerificationScreen = ({ navigation }) => {
                   </View>
                 </View>
 
-              {selfieUploaded && selfieImage ? (
-                <View style={[styles.previewCard, { borderRadius: scale(16), marginBottom: vscale(12), padding: spacing(10), borderWidth: scale(1) }]}>
-                  <Image 
-                    source={{ uri: selfieImage }} 
-                    style={[styles.previewImage, { height: vscale(160), borderRadius: scale(12) }]} 
-                    resizeMode="cover"
-                  />
-                  <View style={[styles.previewActions, { marginTop: vscale(10) }]}>
-                    <TouchableOpacity onPress={handleRemoveSelfie} style={[styles.previewActionButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(12), borderRadius: scale(20), borderWidth: scale(1) }]}>
-                      <Text style={[styles.previewActionText, { fontSize: smallFont(13) }]}>Remove</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={handleTakeSelfie} style={[styles.previewPrimaryButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(12), borderRadius: scale(20) }]}>
-                      <Text style={[styles.previewPrimaryText, { fontSize: smallFont(13) }]}>Retake</Text>
-                    </TouchableOpacity>
+                {selfieUploaded && selfieImage ? (
+                  <View style={[styles.previewCard, { borderRadius: scale(16), marginBottom: vscale(12), padding: spacing(10), borderWidth: scale(1) }]}>
+                    <Image
+                      source={{ uri: selfieImage }}
+                      style={[styles.previewImage, { height: vscale(160), borderRadius: scale(12) }]}
+                      resizeMode="cover"
+                    />
+                    <View style={[styles.previewActions, { marginTop: vscale(10) }]}>
+                      <TouchableOpacity onPress={handleRemoveSelfie} style={[styles.previewActionButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(12), borderRadius: scale(20), borderWidth: scale(1) }]}>
+                        <Text style={[styles.previewActionText, { fontSize: smallFont(13) }]}>Remove</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={handleTakeSelfie} style={[styles.previewPrimaryButton, { paddingVertical: vscale(8), paddingHorizontal: spacing(12), borderRadius: scale(20) }]}>
+                        <Text style={[styles.previewPrimaryText, { fontSize: smallFont(13) }]}>Retake</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
-                </View>
-              ) : null}
+                ) : null}
 
-                <TouchableOpacity 
-                  style={[styles.actionButton, { 
-                    paddingVertical: vscale(12), 
-                    borderRadius: scale(25), 
+                <TouchableOpacity
+                  style={[styles.actionButton, {
+                    paddingVertical: vscale(12),
+                    borderRadius: scale(25),
                     backgroundColor: '#E85555',
                     borderWidth: 0,
                     shadowColor: '#E85555',
@@ -412,7 +420,7 @@ const IdentityVerificationScreen = ({ navigation }) => {
                     shadowOpacity: 0.3,
                     shadowRadius: 6,
                     elevation: 4
-                  }]} 
+                  }]}
                   onPress={handleTakeSelfie}
                 >
                   <Text style={[styles.actionButtonText, { fontSize: bodyFont(16), color: '#FFFFFF', fontWeight: '600' }]}>
@@ -436,11 +444,12 @@ const IdentityVerificationScreen = ({ navigation }) => {
       {/* Button Footer */}
       <View style={[styles.footer, { paddingHorizontal: spacing(20), paddingVertical: vscale(12), paddingBottom: vscale(24), borderTopWidth: 0 }]}>
         <View style={{ width: contentWidth, alignSelf: 'center' }}>
-          <Button 
-            title="Submit for Review" 
+          <Button
+            title="Submit for Review"
             onPress={handleSubmitForReview}
             fullWidth
-            disabled={!governmentIDUploaded || !selfieUploaded}
+            loading={isSubmitting}
+            disabled={isSubmitting || !governmentIDUploaded || !selfieUploaded}
           />
         </View>
       </View>
@@ -453,7 +462,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8F9FA',
   },
-  
+
   scrollContent: {
     flexGrow: 1,
   },
