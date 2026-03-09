@@ -95,48 +95,51 @@ ADMIN_PID=$!
 popd >/dev/null
 echo "   ✅ Admin running (PID: ${ADMIN_PID}) at http://${API_HOST}:${ADMIN_PORT}"
 
-echo -e "${GREEN}3. Starting Mobile App (Expo) ...${NC}"
-# Clean up typical Expo/Metro ports to avoid collisions
-kill_if_port_in_use 8081
-kill_if_port_in_use 19000
-kill_if_port_in_use 19001
-kill_if_port_in_use 19006
-pushd socius-mobile >/dev/null
-if [[ ! -d node_modules ]]; then
-  echo "   📦 Installing Mobile dependencies..."
-  npm install >/dev/null 2>&1
-fi
-# Choose API host for mobile: Android emulator uses 10.0.2.2 to reach host loopback
-MOBILE_API_HOST="${API_HOST}"
-if [[ "${MOBILE_PLATFORM}" == "android" ]]; then
-  MOBILE_API_HOST="10.0.2.2"
-fi
-# If an emulator/device is connected, expose Metro for physical devices; emulator doesn't need reverse for API
-if command -v adb >/dev/null 2>&1; then
-  # Try to ensure at least one device/emulator
-  if ! adb devices | awk 'NR>1 {print $1}' | grep -q .; then
-    if command -v emulator >/dev/null 2>&1; then
-      AVD_TO_START=$(emulator -list-avds | head -n1)
-      if [[ -n "${AVD_TO_START}" ]]; then
-        nohup emulator -avd "${AVD_TO_START}" -netdelay none -netspeed full >/dev/null 2>&1 &
-        # wait a bit for device to appear
-        for i in {1..30}; do
-          sleep 0.5
-          adb devices | awk 'NR>1 {print $1}' | grep -q . && break || true
-        done
+if [[ "${RUN_MOBILE:-false}" == "true" ]]; then
+  echo -e "${GREEN}3. Starting Mobile App (Expo) ...${NC}"
+  # Clean up typical Expo/Metro ports to avoid collisions
+  kill_if_port_in_use 8081
+  kill_if_port_in_use 19000
+  kill_if_port_in_use 19001
+  kill_if_port_in_use 19006
+  pushd socius-mobile >/dev/null
+  if [[ ! -d node_modules ]]; then
+    echo "   📦 Installing Mobile dependencies..."
+    npm install >/dev/null 2>&1
+  fi
+  # Choose API host for mobile: Android emulator uses 10.0.2.2 to reach host loopback
+  MOBILE_API_HOST="${API_HOST}"
+  if [[ "${MOBILE_PLATFORM}" == "android" ]]; then
+    MOBILE_API_HOST="10.0.2.2"
+  fi
+  # If an emulator/device is connected, expose Metro for physical devices; emulator doesn't need reverse for API
+  if command -v adb >/dev/null 2>&1; then
+    # Try to ensure at least one device/emulator
+    if ! adb devices | awk 'NR>1 {print $1}' | grep -q .; then
+      if command -v emulator >/dev/null 2>&1; then
+        AVD_TO_START=$(emulator -list-avds | head -n1)
+        if [[ -n "${AVD_TO_START}" ]]; then
+          nohup emulator -avd "${AVD_TO_START}" -netdelay none -netspeed full >/dev/null 2>&1 &
+          # wait a bit for device to appear
+          for i in {1..30}; do
+            sleep 0.5
+            adb devices | awk 'NR>1 {print $1}' | grep -q . && break || true
+          done
+        fi
       fi
     fi
+    # Enable Metro access for physical devices
+    adb reverse tcp:8081 tcp:8081 >/dev/null 2>&1 || true
+    adb reverse tcp:19000 tcp:19000 >/dev/null 2>&1 || true
   fi
-  # Enable Metro access for physical devices
-  adb reverse tcp:8081 tcp:8081 >/dev/null 2>&1 || true
-  adb reverse tcp:19000 tcp:19000 >/dev/null 2>&1 || true
+  EXPO_PUBLIC_API_HOST="${MOBILE_API_HOST}" EXPO_PUBLIC_API_PORT="${API_PORT}" nohup npx expo start --android --clear > ../mobile.log 2>&1 &
+  MOBILE_PID=$!
+  popd >/dev/null
+  echo "   ✅ Mobile dev server (PID: ${MOBILE_PID}) | API http://${MOBILE_API_HOST}:${API_PORT}/api"
+else
+  echo -e "${GREEN}3. Skipping Mobile App (RUN_MOBILE=false)${NC}"
+  MOBILE_PID=""
 fi
-pushd socius-mobile >/dev/null
-npx expo start --clear
-EXPO_PUBLIC_API_HOST="${MOBILE_API_HOST}" EXPO_PUBLIC_API_PORT="${API_PORT}" nohup npx expo start --android > ../mobile.log 2>&1 &
-MOBILE_PID=$!
-popd >/dev/null
-echo "   ✅ Mobile dev server (PID: ${MOBILE_PID}) | API http://${MOBILE_API_HOST}:${API_PORT}/api"
 
 echo -e "\n${BLUE}Logs: backend.log • admin.log • mobile.log${NC}"
 echo -e "${BLUE}Press Ctrl+C to stop all services${NC}\n"
