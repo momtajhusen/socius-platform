@@ -39,6 +39,11 @@ const PublicRoute = ({ children }) => {
   return children;
 };
 
+const LandingRoute = () => {
+  const { user } = useAuth();
+  return <Navigate to={user ? "/dashboard" : "/login"} replace />;
+};
+
 function App() {
   const { theme } = useTheme();
 
@@ -90,7 +95,7 @@ function App() {
               </ProtectedRoute>
             }
           >
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<LandingRoute />} />
             <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/live-awareness" element={<LiveAwarenessPage />} />
           <Route path="/live-awareness/:id" element={<LiveAwarenessDetailsPage />} />
@@ -114,8 +119,7 @@ function App() {
           <Route path="/account-settings" element={<AccountSettingsPage />} />
         </Route>
 
-        {/* Catch all */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
+
       </Routes>
       </AuthProvider>
     </BrowserRouter>
